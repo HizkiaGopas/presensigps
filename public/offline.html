@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#206bc4">
+    <title>Offline - E-Presensi GPS & Selfie</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f7fb;
+            color: #172b4d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .offline-card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            max-width: 420px;
+            width: 100%;
+            padding: 32px 24px;
+            text-align: center;
+        }
+        .offline-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: #ffebe9;
+            color: #d63939;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+        h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #172b4d;
+        }
+        p {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #6b778c;
+            margin-bottom: 16px;
+        }
+        .info-box {
+            background: #f0f4fd;
+            border: 1px solid #d0e0fb;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+            color: #206bc4;
+            text-align: left;
+            margin-bottom: 24px;
+            line-height: 1.4;
+        }
+        .btn-retry {
+            display: inline-block;
+            width: 100%;
+            background: #206bc4;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .btn-retry:hover {
+            background: #185296;
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-card">
+        <div class="offline-icon" aria-hidden="true">&#9888;</div>
+        <h1>Koneksi Terputus (Offline)</h1>
+        <p>Perangkat Anda saat ini tidak terhubung ke jaringan internet.</p>
+        
+        <div class="info-box">
+            <strong>Catatan Keabsahan Presensi:</strong><br>
+            Aplikasi E-Presensi memerlukan koneksi internet aktif untuk memverifikasi koordinat GPS dan mengirim foto selfie ke server secara real-time. Presensi tidak dapat dilakukan secara offline.
+        </div>
+
+        <button type="button" class="btn-retry" onclick="window.location.reload()">
+            Coba Muat Ulang
+        </button>
+    </div>
+
+    <script>
+        // Otomatis reload saat koneksi kembali online
+        window.addEventListener('online', function() {
+            window.location.reload();
+        });
+    </script>
+</body>
+</html>

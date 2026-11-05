@@ -11,18 +11,17 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#000000">
-    <title>Mobilekit Mobile UI Kit</title>
-    <meta name="description" content="Mobilekit HTML Mobile UI Kit">
-    <meta name="keywords" content="bootstrap 4, mobile template, cordova, phonegap, mobile, html" />
+    <title>E-Presensi GPS</title>
+    <meta name="description" content="Aplikasi Presensi Berbasis GPS dan Foto Selfie">
     <link rel="icon" type="image/png" href="{{asset('assets/img/favicon.png') }}" sizes="32x32">
     <link rel="apple-touch-icon" sizes="180x180" href="{{asset('assets/img/icon/192x192.png') }}">
     <link rel="stylesheet" href="{{asset('assets/css/style.css') }}">
     <link rel="manifest" href="{{asset('assets/manifest.json') }}">
+    {{-- CSS tambahan dari child views (misal: Leaflet.js) --}}
+    @stack('styles')
 </head>
 
 <body style="background-color:#e9ecef;">
-
-
 
     <!-- App Capsule -->
     <div id="appCapsule">
@@ -32,6 +31,9 @@
     @include('layout.bottomNav')
     @include('layout.script')
 
+    {{-- Script tambahan dari child views (misal: Webcam.js, Leaflet.js) --}}
+    @stack('scripts')
+
 </body>
 
-</html>
+</html>

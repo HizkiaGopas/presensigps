@@ -1,0 +1,119 @@
+@extends('layout.admin')
+
+@section('title', 'Edit Karyawan')
+@section('heading', 'Edit Karyawan')
+
+@section('content')
+    <div class="mb-4">
+        <a href="{{ route('admin.karyawan.index') }}" class="small text-decoration-none">← Kembali ke daftar karyawan</a>
+        <h2 class="h4 fw-bold mt-2 mb-1">Edit Data Karyawan</h2>
+        <p class="text-secondary mb-0">Perbarui profil atau isi password baru jika ingin meresetnya.</p>
+    </div>
+
+    <section class="card admin-stat-card">
+        <div class="card-body p-4 p-md-5">
+            <form action="{{ route('admin.karyawan.update', $karyawan) }}" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label for="nik" class="form-label fw-semibold">NIK</label>
+                        <input
+                            type="text"
+                            id="nik"
+                            value="{{ $karyawan->nik }}"
+                            class="form-control"
+                            readonly
+                        >
+                        <div class="form-text">NIK tidak dapat diubah karena menjadi identitas dan relasi presensi.</div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="nama_lengkap" class="form-label fw-semibold">Nama lengkap <span class="text-danger">*</span></label>
+                        <input
+                            type="text"
+                            name="nama_lengkap"
+                            id="nama_lengkap"
+                            value="{{ old('nama_lengkap', $karyawan->nama_lengkap) }}"
+                            class="form-control @error('nama_lengkap') is-invalid @enderror"
+                            maxlength="100"
+                            required
+                        >
+                        @error('nama_lengkap')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="jabatan" class="form-label fw-semibold">Jabatan</label>
+                        <input
+                            type="text"
+                            name="jabatan"
+                            id="jabatan"
+                            value="{{ old('jabatan', $karyawan->jabatan) }}"
+                            class="form-control @error('jabatan') is-invalid @enderror"
+                            maxlength="100"
+                        >
+                        @error('jabatan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="no_hp" class="form-label fw-semibold">No. HP</label>
+                        <input
+                            type="tel"
+                            name="no_hp"
+                            id="no_hp"
+                            value="{{ old('no_hp', $karyawan->no_hp) }}"
+                            class="form-control @error('no_hp') is-invalid @enderror"
+                            maxlength="20"
+                            autocomplete="tel"
+                        >
+                        @error('no_hp')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-12">
+                        <hr class="my-2">
+                        <h3 class="h6 fw-bold mb-1">Reset password (opsional)</h3>
+                        <p class="small text-secondary mb-3">Biarkan kedua kolom kosong untuk mempertahankan password saat ini.</p>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="password" class="form-label fw-semibold">Password baru</label>
+                        <input
+                            type="password"
+                            name="password"
+                            id="password"
+                            class="form-control @error('password') is-invalid @enderror"
+                            minlength="8"
+                            autocomplete="new-password"
+                        >
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="password_confirmation" class="form-label fw-semibold">Konfirmasi password baru</label>
+                        <input
+                            type="password"
+                            name="password_confirmation"
+                            id="password_confirmation"
+                            class="form-control"
+                            minlength="8"
+                            autocomplete="new-password"
+                        >
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a href="{{ route('admin.karyawan.index') }}" class="btn btn-light">Batal</a>
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </section>
+@endsection

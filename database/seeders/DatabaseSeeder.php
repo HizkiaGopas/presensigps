@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +16,23 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $password = Str::random(32);
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'Administrator',
+                'password' => $password,
+            ],
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if ($this->command !== null) {
+            if ($admin->wasRecentlyCreated) {
+                $this->command->info('Akun admin berhasil dibuat.');
+                $this->command->line('Email: '.$admin->email);
+                $this->command->line('Password sementara: '.$password);
+            } else {
+                $this->command->info('Akun admin admin@example.com sudah ada; password tidak diubah.');
+            }
+        }
     }
 }

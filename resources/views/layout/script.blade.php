@@ -17,50 +17,24 @@
 <!-- Base Js File -->
 <script src="{{ asset('assets/js/base.js') }}"></script>
 
+<!-- PWA Service Worker & Network Listener -->
 <script>
-    am4core.ready(function() {
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('/sw.js').catch(function(err) {
+                console.log('SW registration error:', err);
+            });
+        });
+    }
 
-        // Themes begin
-        am4core.useTheme(am4themes_animated);
-        // Themes end
-
-        var chart = am4core.create("chartdiv", am4charts.PieChart3D);
-        chart.hiddenState.properties.opacity = 0; // this creates initial fade-in
-
-        chart.legend = new am4charts.Legend();
-
-        chart.data = [{
-                country: "Hadir",
-                litres: 501.9
-            },
-            {
-                country: "Sakit",
-                litres: 301.9
-            },
-            {
-                country: "Izin",
-                litres: 201.1
-            },
-            {
-                country: "Terlambat",
-                litres: 165.8
-            },
-        ];
-
-
-
-        var series = chart.series.push(new am4charts.PieSeries3D());
-        series.dataFields.value = "litres";
-        series.dataFields.category = "country";
-        series.alignLabels = false;
-        series.labels.template.text = "{value.percent.formatNumber('#.0')}%";
-        series.labels.template.radius = am4core.percent(-40);
-        series.labels.template.fill = am4core.color("white");
-        series.colors.list = [
-            am4core.color("#1171ba"),
-            am4core.color("#fca903"),
-            am4core.color("#37db63"),
-            am4core.color("#ba113b"),
-        ];
-    }); // end am4core.ready()
+    window.addEventListener('offline', function() {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Koneksi Terputus',
+                text: 'Perangkat Anda sedang offline. Presensi GPS dan Foto Selfie memerlukan koneksi internet aktif.',
+                confirmButtonText: 'Mengerti'
+            });
+        }
+    });
 </script>

@@ -1,7 +1,8 @@
 <?php
 
-use App\Models\User;
 use App\Models\Karyawan;
+use App\Models\User;
+
 return [
 
     /*
