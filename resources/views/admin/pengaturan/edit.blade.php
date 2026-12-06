@@ -1,14 +1,14 @@
 @extends('layout.admin')
 
-@section('title', 'Pengaturan Lokasi Kantor')
-@section('heading', 'Pengaturan Lokasi Kantor')
+@section('title', 'Pengaturan Lokasi Kampus')
+@section('heading', 'Pengaturan Lokasi Kampus')
 
 @section('content')
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
         <div>
-            <h2 class="h4 fw-bold mb-1">Lokasi &amp; Radius Kantor</h2>
+            <h2 class="h4 fw-bold mb-1">Lokasi &amp; Radius Kampus</h2>
             <p class="text-secondary mb-0">
-                Koordinat dan radius ini digunakan untuk memvalidasi presensi karyawan di backend.
+                Koordinat dan radius ini digunakan untuk memvalidasi presensi mahasiswa di backend.
             </p>
         </div>
     </div>
@@ -16,9 +16,9 @@
     {{-- Peringatan jika konfigurasi belum diisi --}}
     @if (! $pengaturan || ! $pengaturan->sudahDikonfigurasi())
         <div class="alert alert-warning mb-4" role="alert">
-            <strong>Perhatian:</strong> Koordinat kantor belum dikonfigurasi.
+            <strong>Perhatian:</strong> Koordinat kampus belum dikonfigurasi.
             Sistem saat ini menggunakan koordinat <em>placeholder</em> bawaan yang kemungkinan besar
-            tidak sesuai dengan lokasi kantor Anda. Presensi karyawan berpotensi gagal atau
+            tidak sesuai dengan lokasi kampus Anda. Presensi mahasiswa berpotensi gagal atau
             diterima secara tidak tepat. Segera isi dan simpan koordinat di bawah.
         </div>
     @endif
@@ -37,7 +37,7 @@
 
                         <div class="mb-3">
                             <label for="lat_kantor" class="form-label fw-semibold">
-                                Latitude Kantor
+                                Latitude Kampus
                             </label>
                             <input
                                 type="number"
@@ -58,7 +58,7 @@
 
                         <div class="mb-3">
                             <label for="lng_kantor" class="form-label fw-semibold">
-                                Longitude Kantor
+                                Longitude Kampus
                             </label>
                             <input
                                 type="number"
@@ -96,7 +96,7 @@
                             @error('radius_maks')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @else
-                                <div class="form-text">Jarak maksimum karyawan dari kantor agar presensi diterima.</div>
+                                <div class="form-text">Jarak maksimum mahasiswa dari titik kampus agar presensi diterima.</div>
                             @enderror
                         </div>
 
@@ -117,8 +117,8 @@
                 <div class="card-body px-4 pb-4">
                     <ol class="ps-3 mb-4" style="line-height: 2">
                         <li>Buka <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Google Maps</a>.</li>
-                        <li>Cari dan navigasi ke lokasi kantor Anda.</li>
-                        <li>Klik kanan tepat di titik kantor.</li>
+                        <li>Cari dan navigasi ke lokasi kampus Anda.</li>
+                        <li>Klik kanan tepat di titik gedung/kampus.</li>
                         <li>Pilih <strong>"What's here?"</strong> (atau "Apa yang ada di sini?").</li>
                         <li>Koordinat akan muncul di bagian bawah peta dalam format <code>latitude, longitude</code>.</li>
                     </ol>
@@ -156,7 +156,7 @@
                     <div class="alert alert-light border mt-3 mb-0 small">
                         <strong>Catatan keamanan:</strong> Validasi radius dilakukan di
                         <em>backend (server-side)</em> menggunakan formula Haversine.
-                        Karyawan tidak dapat memanipulasi hasil validasi dari browser.
+                        Mahasiswa tidak dapat memanipulasi hasil validasi dari browser.
                     </div>
                 </div>
             </section>

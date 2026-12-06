@@ -54,19 +54,19 @@ class AdminPengajuanIzinController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        // Ringkasan statistik
-        $totalPengajuan = PengajuanIzin::count();
-        $totalDisetujui = PengajuanIzin::where('status', 'disetujui')->count();
-        $totalDitolak = PengajuanIzin::where('status', 'ditolak')->count();
+        // Ringkasan statistik dalam 1 query agregat
+        $ringkasan = PengajuanIzin::query()
+            ->selectRaw('COUNT(*) AS total')
+            ->selectRaw('COUNT(CASE WHEN status = ? THEN 1 END) AS disetujui', ['disetujui'])
+            ->selectRaw('COUNT(CASE WHEN status = ? THEN 1 END) AS ditolak', ['ditolak'])
+            ->first();
 
         return view('admin.pengajuan.index', [
-            'admin' => auth('web')->user(),
-            'hariIni' => today(),
             'pengajuanList' => $pengajuanList,
             'filters' => $validated,
-            'totalPengajuan' => $totalPengajuan,
-            'totalDisetujui' => $totalDisetujui,
-            'totalDitolak' => $totalDitolak,
+            'totalPengajuan' => (int) ($ringkasan->total ?? 0),
+            'totalDisetujui' => (int) ($ringkasan->disetujui ?? 0),
+            'totalDitolak' => (int) ($ringkasan->ditolak ?? 0),
         ]);
     }
 

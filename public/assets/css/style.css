@@ -1,7 +1,5 @@
 @charset "UTF-8";
 @import url("inc/bootstrap/bootstrap.min.css");
-@import url("inc/owl-carousel/owl.carousel.min.css");
-@import url("inc/owl-carousel/owl.theme.default.css");
 @import url("https://fonts.googleapis.com/css?family=Inter:400,500,700&display=swap");
 body {
   font-family: "Inter", sans-serif;
@@ -7992,95 +7990,4 @@ body.dark-mode-active .cart-item .in .text .detail {
 
 body.dark-mode-active .cart-item .cart-item-footer {
   border-top: 1px solid #1b283b;
-}
-
-#user-section {
-  height: 180px;
-  background-color: #092c9f;
-  padding: 20px;
-}
-
-#user-detail {
-  margin-top: 20px;
-  display: flex;
-}
-
-#user-info {
-  margin-left: 30px !important;
-  line-height: 2px;
-}
-#user-name {
-  color: white;
-}
-#user-role {
-  color: white;
-}
-
-#menu-section {
-  position: absolute;
-  width: 100%;
-  top: 120px;
-  z-index: 999;
-}
-
-.list-menu {
-  display: flex;
-  justify-content: space-around;
-}
-
-#presence-section {
-  position: absolute;
-  top: 150px;
-  width: 100%;
-  background-color: #e9ecef;
-  border-radius: 10px 10px 0px 0px;
-}
-
-.todaypresence {
-  margin-top: 90px;
-  margin-bottom: 20px;
-}
-
-.presencecontent {
-  display: flex;
-  justify-content: space-evenly;
-}
-
-.gradasigreen {
-  color: white;
-  background-image: linear-gradient(
-    to bottom right,
-    rgba(21, 189, 74, 1),
-    rgba(21, 189, 74, 0.8)
-  );
-}
-
-.gradasired {
-  color: white;
-  background-image: linear-gradient(
-    to bottom right,
-    rgba(184, 13, 45, 1),
-    rgba(184, 13, 45, 0.8)
-  );
-}
-
-.iconpresence {
-  font-size: 30px;
-}
-
-.presencedetail {
-  line-height: 2px;
-}
-
-.presencetitle {
-  color: white;
-  font-weight: 600;
-}
-
-.rekappresencetitle {
-  font-weight: 600;
-}
-#chartdiv {
-  width: 100%;
-  height: 500px;
 }

@@ -102,7 +102,9 @@
             </form>
 
             <p class="small text-secondary text-center mt-4 mb-0">
-                Area khusus administrator. <a href="{{ url('/') }}" class="text-decoration-none">Kembali ke login karyawan</a>
+                Area khusus administrator.
+                <a href="{{ url('/') }}" class="text-decoration-none">Login Mahasiswa</a> &middot;
+                <a href="{{ route('dosen.login') }}" class="text-decoration-none">Portal Dosen</a>
             </p>
         </section>
     </main>

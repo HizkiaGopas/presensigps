@@ -1,13 +1,13 @@
 @extends('layout.admin')
 
-@section('title', 'Edit Karyawan')
-@section('heading', 'Edit Karyawan')
+@section('title', 'Edit Mahasiswa')
+@section('heading', 'Edit Mahasiswa')
 
 @section('content')
     <div class="mb-4">
-        <a href="{{ route('admin.karyawan.index') }}" class="small text-decoration-none">← Kembali ke daftar karyawan</a>
-        <h2 class="h4 fw-bold mt-2 mb-1">Edit Data Karyawan</h2>
-        <p class="text-secondary mb-0">Perbarui profil atau isi password baru jika ingin meresetnya.</p>
+        <a href="{{ route('admin.karyawan.index') }}" class="small text-decoration-none">&larr; Kembali ke daftar mahasiswa</a>
+        <h2 class="h4 fw-bold mt-2 mb-1">Edit Data Mahasiswa</h2>
+        <p class="text-secondary mb-0">Perbarui angkatan, kelas, profil, atau isi password baru jika ingin meresetnya.</p>
     </div>
 
     <section class="card admin-stat-card">
@@ -17,7 +17,7 @@
                 @method('PUT')
                 <div class="row g-3">
                     <div class="col-12 col-md-6">
-                        <label for="nik" class="form-label fw-semibold">NIK</label>
+                        <label for="nik" class="form-label fw-semibold">NIM</label>
                         <input
                             type="text"
                             id="nik"
@@ -25,7 +25,7 @@
                             class="form-control"
                             readonly
                         >
-                        <div class="form-text">NIK tidak dapat diubah karena menjadi identitas dan relasi presensi.</div>
+                        <div class="form-text">NIM tidak dapat diubah karena menjadi identitas dan relasi presensi.</div>
                     </div>
 
                     <div class="col-12 col-md-6">
@@ -44,22 +44,37 @@
                         @enderror
                     </div>
 
-                    <div class="col-12 col-md-6">
-                        <label for="jabatan" class="form-label fw-semibold">Jabatan</label>
-                        <input
-                            type="text"
-                            name="jabatan"
-                            id="jabatan"
-                            value="{{ old('jabatan', $karyawan->jabatan) }}"
-                            class="form-control @error('jabatan') is-invalid @enderror"
-                            maxlength="100"
-                        >
-                        @error('jabatan')
+                    <div class="col-12 col-md-4">
+                        <label for="cohort" class="form-label fw-semibold">Angkatan (Cohort)</label>
+                        <select name="cohort" id="cohort" class="form-select @error('cohort') is-invalid @enderror">
+                            <option value="">-- Pilih Cohort --</option>
+                            @foreach (\App\Models\JadwalKuliah::DAFTAR_COHORT as $itemCohort)
+                                <option value="{{ $itemCohort }}" {{ old('cohort', $karyawan->cohort) === $itemCohort ? 'selected' : '' }}>
+                                    {{ $itemCohort }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('cohort')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="col-12 col-md-6">
+                    <div class="col-12 col-md-4">
+                        <label for="kelas" class="form-label fw-semibold">Kelas</label>
+                        <select name="kelas" id="kelas" class="form-select @error('kelas') is-invalid @enderror">
+                            <option value="">Tanpa Pembagian Kelas (Gabungan)</option>
+                            @foreach (\App\Models\JadwalKuliah::DAFTAR_KELAS as $itemKelas)
+                                <option value="{{ $itemKelas }}" {{ old('kelas', $karyawan->kelas) === $itemKelas ? 'selected' : '' }}>
+                                    Kelas {{ $itemKelas }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('kelas')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-12 col-md-4">
                         <label for="no_hp" class="form-label fw-semibold">No. HP</label>
                         <input
                             type="tel"

@@ -3,45 +3,43 @@
 namespace App\Http\Controllers;
 
 use App\Exports\RekapPresensiExport;
-use App\Models\Karyawan;
+use App\Models\JadwalKuliah;
+use App\Models\Presensi;
+use App\Services\RekapKehadiranService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 
 class AdminRekapController extends Controller
 {
-    // Batas jam masuk dianggap terlambat (sesuai AdminDashboardController)
-    private const BATAS_TERLAMBAT = '08:30:00';
+    public function __construct(
+        private readonly RekapKehadiranService $rekapService,
+    ) {}
 
-    // =============================================
-    // METHOD: index()
-    // Tampilkan rekap presensi bulanan per karyawan.
-    // =============================================
+    /**
+     * Tampilkan rekap presensi bulanan per mahasiswa.
+     */
     public function index(Request $request)
     {
-        $dataFilter = $request->validate([
-            'bulan' => ['nullable', 'integer', 'between:1,12'],
-            'tahun' => ['nullable', 'integer', 'min:2000', 'max:2100'],
-        ]);
+        [$bulan, $tahun, $cohort, $kelas] = $this->parseFilters($request);
 
-        $bulan = (int) ($dataFilter['bulan'] ?? Carbon::now()->month);
-        $tahun = (int) ($dataFilter['tahun'] ?? Carbon::now()->year);
-
-        $rekap = $this->getRekapData($bulan, $tahun);
-
+        $rekap = $this->rekapService->rekapBulanan($bulan, $tahun, $cohort, $kelas);
         $totalHadir = $rekap->sum('jumlah_hadir');
         $totalTerlambat = $rekap->sum('jumlah_terlambat');
+        $totalSesi = $rekap->sum('total_sesi');
 
         return view('admin.rekap.index', [
-            'admin' => auth('web')->user(),
-            'hariIni' => today(),
             'rekap' => $rekap,
             'bulan' => $bulan,
             'tahun' => $tahun,
+            'cohort' => $cohort,
+            'kelas' => $kelas,
+            'totalSesi' => $totalSesi,
             'totalHadir' => $totalHadir,
             'totalTerlambat' => $totalTerlambat,
-            'batasTerlambat' => '08:30',
+            'batasTerlambat' => substr(Presensi::BATAS_TERLAMBAT, 0, 5),
         ]);
     }
 
@@ -50,15 +48,9 @@ class AdminRekapController extends Controller
      */
     public function exportExcel(Request $request)
     {
-        $dataFilter = $request->validate([
-            'bulan' => ['nullable', 'integer', 'between:1,12'],
-            'tahun' => ['nullable', 'integer', 'min:2000', 'max:2100'],
-        ]);
+        [$bulan, $tahun, $cohort, $kelas] = $this->parseFilters($request);
 
-        $bulan = (int) ($dataFilter['bulan'] ?? Carbon::now()->month);
-        $tahun = (int) ($dataFilter['tahun'] ?? Carbon::now()->year);
-
-        $rekap = $this->getRekapData($bulan, $tahun);
+        $rekap = $this->rekapService->rekapBulanan($bulan, $tahun, $cohort, $kelas);
         $filename = "rekap-presensi-{$bulan}-{$tahun}.xlsx";
 
         return Excel::download(new RekapPresensiExport($rekap, $bulan, $tahun), $filename);
@@ -69,47 +61,45 @@ class AdminRekapController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        $dataFilter = $request->validate([
-            'bulan' => ['nullable', 'integer', 'between:1,12'],
-            'tahun' => ['nullable', 'integer', 'min:2000', 'max:2100'],
-        ]);
+        [$bulan, $tahun, $cohort, $kelas] = $this->parseFilters($request);
 
-        $bulan = (int) ($dataFilter['bulan'] ?? Carbon::now()->month);
-        $tahun = (int) ($dataFilter['tahun'] ?? Carbon::now()->year);
-
-        $rekap = $this->getRekapData($bulan, $tahun);
+        $rekap = $this->rekapService->rekapBulanan($bulan, $tahun, $cohort, $kelas);
         $totalHadir = $rekap->sum('jumlah_hadir');
         $totalTerlambat = $rekap->sum('jumlah_terlambat');
+        $totalSesi = $rekap->sum('total_sesi');
 
         $pdf = Pdf::loadView('admin.rekap.pdf', [
             'rekap' => $rekap,
             'bulan' => $bulan,
             'tahun' => $tahun,
+            'cohort' => $cohort,
+            'kelas' => $kelas,
+            'totalSesi' => $totalSesi,
             'totalHadir' => $totalHadir,
             'totalTerlambat' => $totalTerlambat,
-            'batasTerlambat' => '08:30',
+            'batasTerlambat' => substr(Presensi::BATAS_TERLAMBAT, 0, 5),
         ]);
 
         return $pdf->download("rekap-presensi-{$bulan}-{$tahun}.pdf");
     }
 
     /**
-     * Ambil data rekapitulasi kehadiran per karyawan.
+     * @return array{0: int, 1: int, 2: ?string, 3: ?string}
      */
-    private function getRekapData(int $bulan, int $tahun)
+    private function parseFilters(Request $request): array
     {
-        return Karyawan::query()
-            ->leftJoin('presensi', function ($join) use ($bulan, $tahun): void {
-                $join->on('karyawan.nik', '=', 'presensi.nik')
-                    ->whereMonth('presensi.tgl_presensi', $bulan)
-                    ->whereYear('presensi.tgl_presensi', $tahun)
-                    ->whereNotNull('presensi.jam_in');
-            })
-            ->select('karyawan.nik', 'karyawan.nama_lengkap', 'karyawan.jabatan')
-            ->selectRaw('COUNT(presensi.id) AS jumlah_hadir')
-            ->selectRaw('COUNT(CASE WHEN presensi.jam_in > ? THEN 1 END) AS jumlah_terlambat', [self::BATAS_TERLAMBAT])
-            ->groupBy('karyawan.nik', 'karyawan.nama_lengkap', 'karyawan.jabatan')
-            ->orderBy('karyawan.nama_lengkap')
-            ->get();
+        $dataFilter = $request->validate([
+            'bulan' => ['nullable', 'integer', 'between:1,12'],
+            'tahun' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'cohort' => ['nullable', Rule::in(JadwalKuliah::DAFTAR_COHORT)],
+            'kelas' => ['nullable', Rule::in(array_merge(JadwalKuliah::DAFTAR_KELAS, ['_null']))],
+        ]);
+
+        return [
+            (int) ($dataFilter['bulan'] ?? Carbon::now()->month),
+            (int) ($dataFilter['tahun'] ?? Carbon::now()->year),
+            $dataFilter['cohort'] ?? null,
+            $dataFilter['kelas'] ?? null,
+        ];
     }
 }

@@ -30,7 +30,7 @@ class AuthController extends Controller
         }
 
         return back()->withErrors([
-            'nik' => 'NIK atau Password yang Anda masukkan salah.',
+            'nik' => 'NIM atau Password yang Anda masukkan salah.',
         ])->withInput($request->only('nik'));
     }
 

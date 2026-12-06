@@ -14,6 +14,8 @@ const STATIC_ASSETS = [
 const SENSITIVE_PATTERNS = [
     '/presensi',
     '/dashboard',
+    '/jadwal',
+    '/dosen',
     '/panel',
     '/pengajuan',
     '/storage',

@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Models\JadwalKuliah;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -10,15 +11,11 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 
 class MonitoringPresensiExport implements FromCollection, ShouldAutoSize, WithHeadings, WithMapping
 {
-    protected Collection $data;
-
-    protected string $tanggal;
-
-    public function __construct(Collection $data, string $tanggal)
-    {
-        $this->data = $data;
-        $this->tanggal = $tanggal;
-    }
+    public function __construct(
+        protected Collection $data,
+        protected string $tanggal,
+        protected ?JadwalKuliah $jadwal = null,
+    ) {}
 
     public function collection(): Collection
     {
@@ -28,11 +25,11 @@ class MonitoringPresensiExport implements FromCollection, ShouldAutoSize, WithHe
     public function headings(): array
     {
         return [
-            'NIK',
-            'Nama Karyawan',
-            'Jabatan',
-            'Jam Masuk',
-            'Jam Pulang',
+            'NIM',
+            'Nama Mahasiswa',
+            'Angkatan / Kelas',
+            'Mata Kuliah',
+            'Jam Presensi',
             'Status Kehadiran',
         ];
     }
@@ -42,13 +39,24 @@ class MonitoringPresensiExport implements FromCollection, ShouldAutoSize, WithHe
      */
     public function map($row): array
     {
+        $akademik = $row->label_akademik
+            ?? (($row->cohort ?? null)
+                ? ($row->kelas ? "{$row->cohort} - Kelas {$row->kelas}" : $row->cohort)
+                : ($row->jabatan ?: '-'));
+
+        $mk = $this->jadwal?->mata_kuliah
+            ?? ($row->mata_kuliah ?? '-');
+
+        $status = $row->status_teks
+            ?? ($row->jam_in ? 'Hadir' : 'Belum Hadir');
+
         return [
             $row->nik,
             $row->nama_lengkap,
-            $row->jabatan ?: '-',
-            $row->jam_in ? substr($row->jam_in, 0, 5) : '-',
-            $row->jam_out ? substr($row->jam_out, 0, 5) : '-',
-            $row->jam_in ? 'Hadir' : 'Belum Hadir',
+            $akademik,
+            $mk,
+            $row->jam_in ? substr((string) $row->jam_in, 0, 5) : '-',
+            $status,
         ];
     }
 }

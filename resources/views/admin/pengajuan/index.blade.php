@@ -6,14 +6,14 @@
 @section('content')
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
         <div>
-            <h2 class="h4 fw-bold mb-1">Pengajuan Izin, Sakit & Cuti</h2>
-            <p class="text-secondary mb-0">Kelola dan tinjau pengajuan ketidakhadiran karyawan.</p>
+            <h2 class="h4 fw-bold mb-1">Pengajuan Izin, Sakit &amp; Cuti</h2>
+            <p class="text-secondary mb-0">Kelola dan tinjau pengajuan ketidakhadiran mahasiswa.</p>
         </div>
 
         <form action="{{ route('admin.pengajuan.index') }}" method="GET" class="d-flex flex-wrap align-items-end gap-2">
             <div>
-                <label for="q" class="form-label small fw-semibold mb-1">Cari Karyawan</label>
-                <input type="text" name="q" id="q" class="form-control" placeholder="NIK atau Nama..." value="{{ $filters['q'] ?? '' }}">
+                <label for="q" class="form-label small fw-semibold mb-1">Cari Mahasiswa</label>
+                <input type="text" name="q" id="q" class="form-control" placeholder="NIM atau Nama..." value="{{ $filters['q'] ?? '' }}">
             </div>
             <div>
                 <label for="jenis" class="form-label small fw-semibold mb-1">Jenis</label>
@@ -36,9 +36,9 @@
                 <label for="bulan" class="form-label small fw-semibold mb-1">Bulan</label>
                 <select name="bulan" id="bulan" class="form-select">
                     <option value="">Semua</option>
-                    @foreach (range(1, 12) as $b)
+                    @foreach (\App\Models\Presensi::daftarBulan() as $b => $namaBulanItem)
                         <option value="{{ $b }}" {{ ($filters['bulan'] ?? '') == $b ? 'selected' : '' }}>
-                            {{ \Carbon\Carbon::create()->month($b)->translatedFormat('F') }}
+                            {{ $namaBulanItem }}
                         </option>
                     @endforeach
                 </select>
@@ -90,14 +90,14 @@
     {{-- Tabel Pengajuan --}}
     <section class="card admin-stat-card">
         <div class="card-header bg-white border-bottom-0 px-3 px-md-4 pt-4">
-            <h3 class="h6 fw-bold mb-0">Daftar Pengajuan Karyawan</h3>
+            <h3 class="h6 fw-bold mb-0">Daftar Pengajuan Mahasiswa</h3>
         </div>
 
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th scope="col" class="ps-4">Karyawan</th>
+                        <th scope="col" class="ps-4">Mahasiswa</th>
                         <th scope="col">Jenis</th>
                         <th scope="col">Periode & Durasi</th>
                         <th scope="col">Keterangan</th>
@@ -111,7 +111,7 @@
                         <tr>
                             <td class="ps-4">
                                 <div class="fw-semibold">{{ $item->karyawan->nama_lengkap ?? '—' }}</div>
-                                <div class="small text-secondary">NIK: {{ $item->nik }}</div>
+                                <div class="small text-secondary">NIM: {{ $item->nik }}</div>
                             </td>
                             <td>
                                 <span class="badge 

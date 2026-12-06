@@ -1,13 +1,13 @@
 @extends('layout.admin')
 
-@section('title', 'Tambah Karyawan')
-@section('heading', 'Tambah Karyawan')
+@section('title', 'Tambah Mahasiswa')
+@section('heading', 'Tambah Mahasiswa')
 
 @section('content')
     <div class="mb-4">
-        <a href="{{ route('admin.karyawan.index') }}" class="small text-decoration-none">← Kembali ke daftar karyawan</a>
-        <h2 class="h4 fw-bold mt-2 mb-1">Tambah Karyawan</h2>
-        <p class="text-secondary mb-0">Isi data karyawan dan tentukan password awal untuk login.</p>
+        <a href="{{ route('admin.karyawan.index') }}" class="small text-decoration-none">&larr; Kembali ke daftar mahasiswa</a>
+        <h2 class="h4 fw-bold mt-2 mb-1">Tambah Mahasiswa</h2>
+        <p class="text-secondary mb-0">Isi data mahasiswa, angkatan (Cohort), kelas, dan password awal untuk login.</p>
     </div>
 
     <section class="card admin-stat-card">
@@ -16,7 +16,7 @@
                 @csrf
                 <div class="row g-3">
                     <div class="col-12 col-md-6">
-                        <label for="nik" class="form-label fw-semibold">NIK <span class="text-danger">*</span></label>
+                        <label for="nik" class="form-label fw-semibold">NIM <span class="text-danger">*</span></label>
                         <input
                             type="text"
                             name="nik"
@@ -48,22 +48,38 @@
                         @enderror
                     </div>
 
-                    <div class="col-12 col-md-6">
-                        <label for="jabatan" class="form-label fw-semibold">Jabatan</label>
-                        <input
-                            type="text"
-                            name="jabatan"
-                            id="jabatan"
-                            value="{{ old('jabatan') }}"
-                            class="form-control @error('jabatan') is-invalid @enderror"
-                            maxlength="100"
-                        >
-                        @error('jabatan')
+                    <div class="col-12 col-md-4">
+                        <label for="cohort" class="form-label fw-semibold">Angkatan (Cohort)</label>
+                        <select name="cohort" id="cohort" class="form-select @error('cohort') is-invalid @enderror">
+                            <option value="">-- Pilih Cohort --</option>
+                            @foreach (\App\Models\JadwalKuliah::DAFTAR_COHORT as $itemCohort)
+                                <option value="{{ $itemCohort }}" {{ old('cohort') === $itemCohort ? 'selected' : '' }}>
+                                    {{ $itemCohort }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('cohort')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="col-12 col-md-6">
+                    <div class="col-12 col-md-4">
+                        <label for="kelas" class="form-label fw-semibold">Kelas</label>
+                        <select name="kelas" id="kelas" class="form-select @error('kelas') is-invalid @enderror">
+                            <option value="">Tanpa Pembagian Kelas (Gabungan)</option>
+                            @foreach (\App\Models\JadwalKuliah::DAFTAR_KELAS as $itemKelas)
+                                <option value="{{ $itemKelas }}" {{ old('kelas') === $itemKelas ? 'selected' : '' }}>
+                                    Kelas {{ $itemKelas }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <div class="form-text">Kosongkan untuk Cohort-4 / Cohort-5 yang tidak terbagi A–D.</div>
+                        @error('kelas')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-12 col-md-4">
                         <label for="no_hp" class="form-label fw-semibold">No. HP</label>
                         <input
                             type="tel"
@@ -111,7 +127,7 @@
 
                 <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
                     <a href="{{ route('admin.karyawan.index') }}" class="btn btn-light">Batal</a>
-                    <button type="submit" class="btn btn-primary">Simpan Karyawan</button>
+                    <button type="submit" class="btn btn-primary">Simpan Mahasiswa</button>
                 </div>
             </form>
         </div>

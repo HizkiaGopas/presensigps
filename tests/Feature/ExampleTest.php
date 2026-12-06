@@ -16,4 +16,16 @@ class ExampleTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_assets_use_https_when_behind_https_proxy(): void
+    {
+        $response = $this->withHeaders([
+            'X-Forwarded-Host' => 'example.trycloudflare.com',
+            'X-Forwarded-Proto' => 'https',
+            'X-Forwarded-Port' => '443',
+        ])->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('https://example.trycloudflare.com/assets/css/style.css', false);
+    }
 }

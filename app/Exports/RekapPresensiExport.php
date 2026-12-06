@@ -10,18 +10,11 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 
 class RekapPresensiExport implements FromCollection, ShouldAutoSize, WithHeadings, WithMapping
 {
-    protected Collection $rekap;
-
-    protected int $bulan;
-
-    protected int $tahun;
-
-    public function __construct(Collection $rekap, int $bulan, int $tahun)
-    {
-        $this->rekap = $rekap;
-        $this->bulan = $bulan;
-        $this->tahun = $tahun;
-    }
+    public function __construct(
+        protected Collection $rekap,
+        protected int $bulan,
+        protected int $tahun,
+    ) {}
 
     public function collection(): Collection
     {
@@ -31,11 +24,15 @@ class RekapPresensiExport implements FromCollection, ShouldAutoSize, WithHeading
     public function headings(): array
     {
         return [
-            'NIK',
-            'Nama Karyawan',
-            'Jabatan',
-            'Jumlah Hadir (Hari)',
-            'Jumlah Terlambat (> 08:30)',
+            'NIM',
+            'Nama Mahasiswa',
+            'Angkatan / Kelas',
+            'Total Sesi Jadwal',
+            'Hadir (Sesi)',
+            'Tepat Waktu',
+            'Terlambat (> 15 Menit)',
+            'Izin / Sakit',
+            'Belum / Tidak Hadir',
         ];
     }
 
@@ -47,9 +44,13 @@ class RekapPresensiExport implements FromCollection, ShouldAutoSize, WithHeading
         return [
             $row->nik,
             $row->nama_lengkap,
-            $row->jabatan ?: '-',
+            $row->label_akademik ?: '-',
+            (int) ($row->total_sesi ?? 0),
             (int) $row->jumlah_hadir,
+            (int) ($row->jumlah_tepat_waktu ?? $row->jumlah_hadir),
             (int) $row->jumlah_terlambat,
+            (int) ($row->jumlah_izin ?? 0),
+            (int) ($row->jumlah_tidak_hadir ?? 0),
         ];
     }
 }

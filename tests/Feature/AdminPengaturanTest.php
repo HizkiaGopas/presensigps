@@ -2,16 +2,24 @@
 
 namespace Tests\Feature;
 
+use App\Models\JadwalKuliah;
 use App\Models\Karyawan;
 use App\Models\PengaturanKantor;
 use App\Models\Presensi;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AdminPengaturanTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
 
     private function buatAdmin(): User
     {
@@ -22,8 +30,24 @@ class AdminPengaturanTest extends TestCase
     {
         return Karyawan::create([
             'nik' => $nik,
-            'nama_lengkap' => 'Karyawan Uji',
+            'nama_lengkap' => 'Mahasiswa Uji',
+            'cohort' => 'Cohort-7',
+            'kelas' => 'A',
             'password' => 'password-karyawan',
+        ]);
+    }
+
+    private function buatJadwalAktif(): JadwalKuliah
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-01 08:10:00'));
+
+        return JadwalKuliah::create([
+            'tanggal' => '2026-12-01',
+            'cohort' => 'Cohort-7',
+            'kelas' => 'A',
+            'jam_mulai' => '08:00:00',
+            'jam_selesai' => '09:40:00',
+            'mata_kuliah' => 'Matematika Diskrit A',
         ]);
     }
 
@@ -60,7 +84,7 @@ class AdminPengaturanTest extends TestCase
         $this->actingAs($this->buatAdmin(), 'web')
             ->get(route('admin.pengaturan.edit'))
             ->assertOk()
-            ->assertSee('Koordinat kantor belum dikonfigurasi');
+            ->assertSee('Koordinat kampus belum dikonfigurasi');
     }
 
     public function test_pengaturan_page_shows_current_settings_when_configured(): void
@@ -231,11 +255,11 @@ class AdminPengaturanTest extends TestCase
         ]);
 
         $karyawan = $this->buatKaryawan('5000000001');
+        $jadwal = $this->buatJadwalAktif();
 
-        // Kirim koordinat yang berjarak ~111 meter dari kantor (selisih ~0.001 derajat lat)
-        // sehingga harus ditolak dengan radius 50 meter
         $response = $this->actingAs($karyawan, 'karyawan')
             ->post(route('presensi.store'), [
+                'jadwal_kuliah_id' => $jadwal->id,
                 'foto' => 'data:image/jpeg;base64,'.base64_encode('fake-image-data'),
                 'latitude' => -6.201000,  // ~111 m dari -6.200000
                 'longitude' => 106.816666,
@@ -263,11 +287,11 @@ class AdminPengaturanTest extends TestCase
         ]);
 
         $karyawan = $this->buatKaryawan('5000000002');
+        $jadwal = $this->buatJadwalAktif();
 
-        // Kirim koordinat sangat dekat dengan konstanta bawaan (Jakarta)
-        // seharusnya DITOLAK karena pengaturan DB mengarah ke Surabaya
         $response = $this->actingAs($karyawan, 'karyawan')
             ->post(route('presensi.store'), [
+                'jadwal_kuliah_id' => $jadwal->id,
                 'foto' => 'data:image/jpeg;base64,'.base64_encode('fake-image-data'),
                 'latitude' => -6.200100, // dekat konstanta bawaan Jakarta
                 'longitude' => 106.816700,

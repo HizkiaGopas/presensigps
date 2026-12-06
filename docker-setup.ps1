@@ -1,4 +1,4 @@
-﻿# Script setup pertama kali untuk Docker
+# Script setup pertama kali untuk Docker
 # Jalankan: .\docker-setup.ps1
 
 Write-Host "=== Setup Docker Presensi GPS ===" -ForegroundColor Cyan
@@ -51,3 +51,4 @@ Write-Host ""
 Write-Host "=== IP Lokal (untuk akses dari HP) ===" -ForegroundColor Yellow
 Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notmatch '^(127|169)' } | Select-Object InterfaceAlias, IPAddress | Format-Table -AutoSize
 Write-Host "Buka dari HP: http://<IP-di-atas>:8000" -ForegroundColor Cyan
+

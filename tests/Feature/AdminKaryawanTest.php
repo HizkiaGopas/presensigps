@@ -86,8 +86,9 @@ class AdminKaryawanTest extends TestCase
         $this->actingAs($admin, 'web')
             ->post(route('admin.karyawan.store'), [
                 'nik' => '12345678901234567890',
-                'nama_lengkap' => 'Karyawan Baru',
-                'jabatan' => 'Operator',
+                'nama_lengkap' => 'Mahasiswa Baru',
+                'cohort' => 'Cohort-7',
+                'kelas' => 'A',
                 'no_hp' => '081234567890',
                 'password' => 'password-kuat',
                 'password_confirmation' => 'password-kuat',
@@ -97,6 +98,8 @@ class AdminKaryawanTest extends TestCase
 
         $karyawan = Karyawan::findOrFail('12345678901234567890');
         $this->assertModelExists($karyawan);
+        $this->assertSame('Cohort-7', $karyawan->cohort);
+        $this->assertSame('A', $karyawan->kelas);
         $this->assertTrue(Hash::check('password-kuat', $karyawan->password));
     }
 

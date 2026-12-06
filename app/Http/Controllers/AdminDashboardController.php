@@ -2,27 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Dosen;
+use App\Models\JadwalKuliah;
 use App\Models\Karyawan;
 use App\Models\Presensi;
-use Illuminate\Support\Facades\Auth;
 
 class AdminDashboardController extends Controller
 {
     public function index()
     {
         $hariIni = today();
-        $ringkasanPresensi = Presensi::query()
+
+        $presensiHariIni = Presensi::with('jadwalKuliah')
             ->whereDate('tgl_presensi', $hariIni)
-            ->selectRaw('COUNT(CASE WHEN jam_in IS NOT NULL THEN 1 END) AS jumlah_hadir')
-            ->selectRaw('COUNT(CASE WHEN jam_in > ? THEN 1 END) AS jumlah_terlambat', ['08:30:00'])
-            ->first();
+            ->whereNotNull('jam_in')
+            ->get();
+
+        $jumlahHadir = $presensiHariIni->count();
+        $jumlahTerlambat = $presensiHariIni->filter(fn (Presensi $p): bool => $p->isTerlambat())->count();
+
+        $jadwalHariIni = JadwalKuliah::with('dosen')
+            ->withCount('presensi')
+            ->whereDate('tanggal', $hariIni)
+            ->urutWaktu()
+            ->get();
 
         return view('admin.dashboard', [
-            'admin' => Auth::guard('web')->user(),
             'hariIni' => $hariIni,
             'jumlahKaryawan' => Karyawan::query()->count(),
-            'jumlahHadir' => (int) $ringkasanPresensi->jumlah_hadir,
-            'jumlahTerlambat' => (int) $ringkasanPresensi->jumlah_terlambat,
+            'jumlahDosen' => Dosen::query()->count(),
+            'jumlahSesiHariIni' => $jadwalHariIni->count(),
+            'jumlahHadir' => $jumlahHadir,
+            'jumlahTerlambat' => $jumlahTerlambat,
+            'jadwalHariIni' => $jadwalHariIni,
+            'batasTerlambat' => substr(Presensi::BATAS_TERLAMBAT, 0, 5),
         ]);
     }
 }

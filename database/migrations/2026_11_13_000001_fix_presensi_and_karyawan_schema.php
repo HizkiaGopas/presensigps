@@ -16,6 +16,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            return;
+        }
+
         // ─────────────────────────────────────────────
         // 1. KARYAWAN — tambah kolom yang belum ada
         // ─────────────────────────────────────────────
@@ -28,7 +32,7 @@ return new class extends Migration
                AND COLUMN_NAME  = 'nik'"
         );
         if ($nikTypeK && strtolower($nikTypeK->COLUMN_TYPE) !== 'varchar(20)') {
-            DB::statement("ALTER TABLE karyawan MODIFY COLUMN nik VARCHAR(20) NOT NULL");
+            DB::statement('ALTER TABLE karyawan MODIFY COLUMN nik VARCHAR(20) NOT NULL');
         }
 
         Schema::table('karyawan', function (Blueprint $table) {
@@ -49,11 +53,11 @@ return new class extends Migration
 
         // 2a. Rename `location` → `lokasi_in` pakai CHANGE COLUMN (kompatibel MariaDB)
         $hasLocation = Schema::hasColumn('presensi', 'location');
-        $hasLokIn    = Schema::hasColumn('presensi', 'lokasi_in');
+        $hasLokIn = Schema::hasColumn('presensi', 'lokasi_in');
 
         if ($hasLocation && ! $hasLokIn) {
             DB::statement(
-                "ALTER TABLE presensi CHANGE COLUMN `location` `lokasi_in` VARCHAR(100) NULL"
+                'ALTER TABLE presensi CHANGE COLUMN `location` `lokasi_in` VARCHAR(100) NULL'
             );
         }
 
@@ -69,10 +73,10 @@ return new class extends Migration
 
         // 2c. Buat jam_in, jam_out, foto_in, foto_out menjadi nullable
         $nullableCols = [
-            'jam_in'   => "ALTER TABLE presensi MODIFY COLUMN jam_in TIME NULL",
-            'jam_out'  => "ALTER TABLE presensi MODIFY COLUMN jam_out TIME NULL",
-            'foto_in'  => "ALTER TABLE presensi MODIFY COLUMN foto_in VARCHAR(255) NULL",
-            'foto_out' => "ALTER TABLE presensi MODIFY COLUMN foto_out VARCHAR(255) NULL",
+            'jam_in' => 'ALTER TABLE presensi MODIFY COLUMN jam_in TIME NULL',
+            'jam_out' => 'ALTER TABLE presensi MODIFY COLUMN jam_out TIME NULL',
+            'foto_in' => 'ALTER TABLE presensi MODIFY COLUMN foto_in VARCHAR(255) NULL',
+            'foto_out' => 'ALTER TABLE presensi MODIFY COLUMN foto_out VARCHAR(255) NULL',
         ];
         foreach ($nullableCols as $col => $sql) {
             if (Schema::hasColumn('presensi', $col)) {
@@ -108,7 +112,7 @@ return new class extends Migration
             if ($fkRow) {
                 DB::statement("ALTER TABLE presensi DROP FOREIGN KEY `{$fkRow->CONSTRAINT_NAME}`");
             }
-            DB::statement("ALTER TABLE presensi MODIFY COLUMN nik VARCHAR(20) NOT NULL");
+            DB::statement('ALTER TABLE presensi MODIFY COLUMN nik VARCHAR(20) NOT NULL');
             // Tambah FK kembali
             $fkExists = DB::selectOne(
                 "SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
@@ -119,8 +123,8 @@ return new class extends Migration
             );
             if (! $fkExists) {
                 DB::statement(
-                    "ALTER TABLE presensi ADD CONSTRAINT fk_presensi_nik
-                     FOREIGN KEY (nik) REFERENCES karyawan(nik) ON DELETE CASCADE"
+                    'ALTER TABLE presensi ADD CONSTRAINT fk_presensi_nik
+                     FOREIGN KEY (nik) REFERENCES karyawan(nik) ON DELETE CASCADE'
                 );
             }
         }
@@ -137,8 +141,8 @@ return new class extends Migration
         );
         if (empty($anyUnique)) {
             DB::statement(
-                "ALTER TABLE presensi
-                 ADD UNIQUE KEY presensi_nik_tgl_presensi_unique (nik, tgl_presensi)"
+                'ALTER TABLE presensi
+                 ADD UNIQUE KEY presensi_nik_tgl_presensi_unique (nik, tgl_presensi)'
             );
         }
     }

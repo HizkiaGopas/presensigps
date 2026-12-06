@@ -1,38 +1,39 @@
-<!-- App Bottom Menu -->
-<div class="appBottomMenu">
+<!-- App Bottom Menu (Hanya Mobile < 768px) -->
+<nav class="appBottomMenu md:hidden" aria-label="Navigasi Utama">
     <a href="{{ route('dashboard') }}" class="item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
         <div class="col">
-            <ion-icon name="home-outline" role="img" class="md hydrated"
-                aria-label="home outline"></ion-icon>
-            <strong>Home</strong>
+            <ion-icon name="{{ request()->routeIs('dashboard') ? 'home' : 'home-outline' }}" role="img" class="md hydrated"
+                aria-label="Beranda"></ion-icon>
+            <strong>Beranda</strong>
         </div>
     </a>
-    <a href="{{ route('presensi.histori') }}" class="item {{ request()->routeIs('presensi.histori') ? 'active' : '' }}">
+    <a href="{{ route('jadwal.index') }}" class="item {{ request()->routeIs('jadwal.*') ? 'active' : '' }}">
         <div class="col">
-            <ion-icon name="calendar-outline" role="img" class="md hydrated"
-                aria-label="calendar outline"></ion-icon>
-            <strong>Histori</strong>
+            <ion-icon name="{{ request()->routeIs('jadwal.*') ? 'book' : 'book-outline' }}" role="img" class="md hydrated"
+                aria-label="Jadwal"></ion-icon>
+            <strong>Jadwal</strong>
         </div>
     </a>
-    <a href="{{ route('presensi.index') }}" class="item">
+    <a href="{{ route('presensi.index') }}" class="item" aria-label="Buka Form Presensi">
         <div class="col">
             <div class="action-button large">
-                <ion-icon name="camera" role="img" class="md hydrated" aria-label="add outline"></ion-icon>
+                <ion-icon name="camera" role="img" class="md hydrated" aria-label="Presensi"></ion-icon>
             </div>
         </div>
     </a>
     <a href="{{ route('pengajuan.index') }}" class="item {{ request()->routeIs('pengajuan.*') ? 'active' : '' }}">
         <div class="col">
-            <ion-icon name="document-text-outline" role="img" class="md hydrated"
-                aria-label="document text outline"></ion-icon>
+            <ion-icon name="{{ request()->routeIs('pengajuan.*') ? 'document-text' : 'document-text-outline' }}" role="img" class="md hydrated"
+                aria-label="Izin"></ion-icon>
             <strong>Izin</strong>
         </div>
     </a>
-    <a href="javascript:;" class="item">
+    <a href="{{ route('profil') }}" class="item {{ request()->routeIs('profil') ? 'active' : '' }}">
         <div class="col">
-            <ion-icon name="people-outline" role="img" class="md hydrated" aria-label="people outline"></ion-icon>
-            <strong>Profile</strong>
+            <ion-icon name="{{ request()->routeIs('profil') ? 'person' : 'person-outline' }}" role="img" class="md hydrated"
+                aria-label="Profil"></ion-icon>
+            <strong>Profil</strong>
         </div>
     </a>
-</div>
+</nav>
 <!-- * App Bottom Menu -->

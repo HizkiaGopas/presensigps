@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Dosen;
 use App\Models\Karyawan;
 use App\Models\User;
 
@@ -47,6 +48,10 @@ return [
             'driver' => 'session',
             'provider' => 'karyawans',
         ],
+        'dosen' => [
+            'driver' => 'session',
+            'provider' => 'dosens',
+        ],
         'user' => [
             'driver' => 'session',
             'provider' => 'users',
@@ -79,6 +84,10 @@ return [
         'karyawans' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', Karyawan::class),
+        ],
+        'dosens' => [
+            'driver' => 'eloquent',
+            'model' => Dosen::class,
         ],
 
         // 'users' => [

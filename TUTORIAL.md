@@ -15,6 +15,7 @@ Dokumen panduan ini menjelaskan langkah demi langkah cara mengelola pengguna, ak
    - [4.3 Ekspor Laporan Presensi (Excel & PDF)](#43-ekspor-laporan-presensi-excel--pdf)
    - [4.4 Persiapan Server & File Storage](#44-persiapan-server--file-storage)
    - [4.5 PWA (Install Aplikasi di Smartphone)](#45-pwa-install-aplikasi-di-smartphone)
+6. [Tutorial 5: Menjadikan Laptop sebagai Server dengan Cloudflare Tunnel](#6-tutorial-5-menjadikan-laptop-sebagai-server-dengan-cloudflare-tunnel)
 
 ---
 
@@ -131,7 +132,7 @@ Sistem presensi menggunakan rumus **Haversine** di sisi backend PHP untuk memast
    - Buka [Google Maps](https://maps.google.com).
    - Cari gedung / lokasi kantor Anda.
    - **Klik kanan** tepat di atas titik pintu masuk atau gedung kantor Anda.
-   - Klik baris pertama yang muncul (berisi dua angka koordinat), misalnya: `-6.208763, 106.845599`.
+   - Klik baris pertama yang muncul (berisi dua angka koordinat), misalnya: `-6.522441563640915, 106.87767360050152`.
    - Angka pertama adalah **Latitude** (`-6.208763`).
    - Angka kedua adalah **Longitude** (`106.845599`).
 
@@ -246,4 +247,87 @@ Aplikasi ini telah dilengkapi konfigurasi PWA (*Progressive Web App*). Karyawan 
   2. Tekan tombol **Bagikan (Share)** di bar navigasi bawah.
   3. Gulir ke bawah dan pilih **"Add to Home Screen" (Tambahkan ke Layar Utama)**.
   4. Aplikasi siap dibuka dalam mode layar penuh (*standalone*).
+
+---
+
+## 6. Tutorial 5: Menjadikan Laptop sebagai Server dengan Cloudflare Tunnel
+
+Panduan menjalankan aplikasi di laptop Windows dan mengaksesnya secara online dari HP (Android / iPhone) menggunakan **Cloudflare Tunnel (`cloudflared`)**.
+
+### Mengapa Pakai Cloudflare Tunnel?
+
+1. **Otomatis HTTPS (`https://...`):** Browser HP (Chrome, Safari iOS) **memblokir akses Kamera dan GPS** jika website dibuka lewat `http://` biasa (kecuali `localhost`). Cloudflare Tunnel memberi alamat HTTPS yang valid.
+2. **Bisa Diakses dari Mana Saja:** HP dapat mengakses via paket data 4G/5G tanpa harus satu Wi-Fi dengan laptop.
+3. **Tanpa Setting Router / IP Publik:** Tidak perlu *port forwarding* di modem/router.
+
+### Prasyarat
+
+- Project Laravel sudah siap di `d:\laragon\www\presensigps`
+- **Laragon** (atau service **MySQL**) sudah berjalan
+- **PHP** tersedia di terminal (`php -v`)
+
+### Bagian 1 — Install Cloudflare Tunnel (`cloudflared`)
+
+Buka **PowerShell**, lalu jalankan:
+
+```powershell
+winget install Cloudflare.cloudflared
+```
+
+> **Penting setelah install:** Jika muncul error `'cloudflared' is not recognized...`, tutup terminal PowerShell lama lalu buka **PowerShell baru**, atau panggil langsung:
+> ```powershell
+> & "C:\Program Files (x86)\cloudflared\cloudflared.exe" --version
+> ```
+
+### Bagian 2 — Menjalankan Server (Mode Cepat / Tanpa Akun)
+
+1. **Nyalakan Database (Laragon):** Buka **Laragon** → klik **Start All** (minimal **MySQL** aktif sesuai `.env`).
+2. **Jalankan Server Laravel (Terminal 1):**
+   ```powershell
+   cd d:\laragon\www\presensigps
+   php artisan serve --port=8000
+   ```
+3. **Jalankan Cloudflare Tunnel (Terminal 2):**
+   ```powershell
+   cloudflared tunnel --url http://localhost:8000
+   ```
+   *(Atau via path lengkap jika belum ada di `PATH`: `& "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:8000`)*
+4. **Buka Link HTTPS:** Salin URL `https://....trycloudflare.com` yang muncul untuk mengakses portal Mahasiswa (`/`), Dosen (`/dosen/login`), dan Admin (`/panel/login`). Selama kedua terminal menyala dan laptop tidak *Sleep*, server tetap dapat diakses.
+
+### Bagian 3 — Mode Permanen (Domain Tetap — Opsional)
+
+1. **Login Cloudflare:** `cloudflared tunnel login` (pilih domain lalu **Authorize**).
+2. **Buat Tunnel:** `cloudflared tunnel create presensigps` (catat **Tunnel ID**).
+3. **Hubungkan Subdomain:** `cloudflared tunnel route dns presensigps absen.domainanda.com`
+4. **Buat konfigurasi** di `C:\Users\<USER_ANDA>\.cloudflared\config.yml`:
+   ```yaml
+   tunnel: <TUNNEL_ID_ANDA>
+   credentials-file: C:\Users\<USER_ANDA>\.cloudflared\<TUNNEL_ID_ANDA>.json
+
+   ingress:
+     - hostname: absen.domainanda.com
+       service: http://localhost:8000
+     - service: http_status:404
+   ```
+5. **Jalankan Tunnel permanen:** `cloudflared tunnel run presensigps`
+
+### Bagian 4 — Pengaturan Penting & Troubleshooting
+
+- **Reverse Proxy HTTPS (`trustProxies`):** File `bootstrap/app.php` sudah mengaktifkan `$middleware->trustProxies(at: '*');` agar `asset()` dan `route()` otomatis memakai `https://`.
+- **Symlink Storage:** Pastikan `php artisan storage:link` sudah dijalankan agar foto selfie dan lampiran izin tampil.
+- **Koordinat Lokasi:** Atur titik pusat & radius di menu Admin `/panel/pengaturan` sebelum uji dari HP.
+
+| Masalah | Penyebab | Solusi |
+| :--- | :--- | :--- |
+| `'cloudflared' is not recognized` | Terminal belum memuat ulang `PATH` | Buka PowerShell baru atau gunakan path lengkap `.exe` |
+| **502 Bad Gateway** di HP | `php artisan serve` belum berjalan | Pastikan `php artisan serve --port=8000` aktif di Terminal 1 |
+| Tampilan polos tanpa CSS/JS | Proxy HTTPS belum dipercaya | Pastikan `$middleware->trustProxies(at: '*');` aktif di `bootstrap/app.php` |
+| Kamera / GPS diblokir di HP | Mengakses via `http://` | Gunakan URL `https://` dari tunnel dan izinkan akses Kamera & Lokasi |
+| Muncul *"Di luar radius!"* saat tes | Lokasi HP jauh dari koordinat DB | Perbarui koordinat & radius di `/panel/pengaturan` |
+| Koneksi putus tiba-tiba | Laptop masuk mode *Sleep* | Matikan mode *Sleep* Windows saat dicolok listrik |
+
+### Cara Mematikan Server
+
+1. Tekan `Ctrl + C` di **Terminal 2** (`cloudflared`) untuk memutus tunnel.
+2. Tekan `Ctrl + C` di **Terminal 1** (`php artisan serve`) untuk menghentikan server Laravel.
 

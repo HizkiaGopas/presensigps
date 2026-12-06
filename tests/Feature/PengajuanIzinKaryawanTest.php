@@ -203,4 +203,50 @@ class PengajuanIzinKaryawanTest extends TestCase
 
         $this->assertDatabaseCount('pengajuan_izin', 2);
     }
+
+    public function test_pengajuan_index_renders_distinct_category_and_status_badges(): void
+    {
+        $karyawan = $this->buatKaryawan('1000000001');
+
+        PengajuanIzin::create([
+            'nik' => $karyawan->nik,
+            'tgl_mulai' => '2026-12-01',
+            'tgl_selesai' => '2026-12-01',
+            'jenis' => 'izin',
+            'keterangan' => 'Urusan keluarga',
+            'status' => 'disetujui',
+        ]);
+
+        PengajuanIzin::create([
+            'nik' => $karyawan->nik,
+            'tgl_mulai' => '2026-12-02',
+            'tgl_selesai' => '2026-12-03',
+            'jenis' => 'sakit',
+            'keterangan' => 'Demam tinggi',
+            'status' => 'pending',
+        ]);
+
+        PengajuanIzin::create([
+            'nik' => $karyawan->nik,
+            'tgl_mulai' => '2026-12-05',
+            'tgl_selesai' => '2026-12-06',
+            'jenis' => 'cuti',
+            'keterangan' => 'Cuti tahunan',
+            'status' => 'ditolak',
+            'alasan_tolak' => 'Proyek mendesak',
+        ]);
+
+        $response = $this->actingAs($karyawan, 'karyawan')
+            ->get(route('pengajuan.index'));
+
+        $response->assertOk()
+            ->assertSee('grid-cols-1 md:grid-cols-2', false)
+            ->assertDontSee('add-circle-outline', false)
+            ->assertSee('ux-badge-izin', false)
+            ->assertSee('ux-badge-sakit', false)
+            ->assertSee('ux-badge-cuti', false)
+            ->assertSee('Disetujui')
+            ->assertSee('Menunggu')
+            ->assertSee('Ditolak');
+    }
 }

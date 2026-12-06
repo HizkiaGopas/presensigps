@@ -12,15 +12,28 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
         $middleware->redirectGuestsTo(function (Request $request): ?string {
-            return $request->is('panel') || $request->is('panel/*')
-                ? route('admin.login')
-                : url('/');
+            if ($request->is('panel') || $request->is('panel/*')) {
+                return route('admin.login');
+            }
+
+            if ($request->is('dosen') || $request->is('dosen/*')) {
+                return route('dosen.login');
+            }
+
+            return url('/');
         });
         $middleware->redirectUsersTo(function (Request $request): string {
-            return $request->is('panel/login')
-                ? route('admin.dashboard')
-                : url('/');
+            if ($request->is('panel') || $request->is('panel/*')) {
+                return route('admin.dashboard');
+            }
+
+            if ($request->is('dosen') || $request->is('dosen/*')) {
+                return route('dosen.dashboard');
+            }
+
+            return route('dashboard');
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

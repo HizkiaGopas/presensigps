@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f7fb">
-    <title>@yield('title', 'Panel Admin') - E-Presensi</title>
+    <title>@yield('title', 'Panel Admin') - E-Presensi Informatika</title>
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
@@ -41,13 +41,14 @@
             padding: 1.5rem 1rem;
             border-right: 1px solid var(--panel-border);
             background: #fff;
+            overflow-y: auto;
         }
 
         .admin-brand {
             display: flex;
             align-items: center;
             gap: .75rem;
-            padding: 0 .75rem 2rem;
+            padding: 0 .75rem 1.75rem;
             color: inherit;
             text-decoration: none;
         }
@@ -76,7 +77,7 @@
             display: flex;
             align-items: center;
             gap: .75rem;
-            padding: .7rem .75rem;
+            padding: .65rem .75rem;
             border-radius: .6rem;
             color: #52627a;
             font-weight: 600;
@@ -181,10 +182,10 @@
 <body>
     <aside class="admin-sidebar">
         <a href="{{ route('admin.dashboard') }}" class="admin-brand">
-            <span class="admin-brand-mark" aria-hidden="true">P</span>
+            <span class="admin-brand-mark" aria-hidden="true">IF</span>
             <span>
                 <span class="d-block fw-bold">E-Presensi</span>
-                <span class="small text-secondary">Administrator</span>
+                <span class="small text-secondary">Admin Prodi Informatika</span>
             </span>
         </a>
 
@@ -203,8 +204,24 @@
                 class="admin-nav-link {{ request()->routeIs('admin.karyawan.*') ? 'active' : '' }}"
                 @if (request()->routeIs('admin.karyawan.*')) aria-current="page" @endif
             >
-                <span aria-hidden="true">KR</span>
-                Data Karyawan
+                <span aria-hidden="true">MH</span>
+                Data Mahasiswa
+            </a>
+            <a
+                href="{{ route('admin.dosen.index') }}"
+                class="admin-nav-link {{ request()->routeIs('admin.dosen.*') ? 'active' : '' }}"
+                @if (request()->routeIs('admin.dosen.*')) aria-current="page" @endif
+            >
+                <span aria-hidden="true">DS</span>
+                Data Dosen
+            </a>
+            <a
+                href="{{ route('admin.jadwal.index') }}"
+                class="admin-nav-link {{ request()->routeIs('admin.jadwal.*') ? 'active' : '' }}"
+                @if (request()->routeIs('admin.jadwal.*')) aria-current="page" @endif
+            >
+                <span aria-hidden="true">JD</span>
+                Jadwal Kuliah
             </a>
             <a
                 href="{{ route('admin.presensi.index') }}"
@@ -231,14 +248,14 @@
                 Izin & Sakit
             </a>
 
-            <div class="admin-nav-label">Pengaturan</div>
+            <div class="admin-nav-label mt-2">Pengaturan</div>
             <a
                 href="{{ route('admin.pengaturan.edit') }}"
                 class="admin-nav-link {{ request()->routeIs('admin.pengaturan.*') ? 'active' : '' }}"
                 @if (request()->routeIs('admin.pengaturan.*')) aria-current="page" @endif
             >
                 <span aria-hidden="true">&#9881;</span>
-                Lokasi Kantor
+                Lokasi Kampus
             </a>
         </nav>
 
@@ -255,7 +272,7 @@
     <div class="admin-main">
         <header class="admin-topbar">
             <div>
-                <span class="small text-secondary">Panel Admin</span>
+                <span class="small text-secondary">Panel Admin Prodi Informatika</span>
                 <h1 class="h5 fw-bold mb-0">@yield('heading', 'Dashboard')</h1>
             </div>
             <div class="text-end">
@@ -267,6 +284,9 @@
         <main class="admin-content">
             @if (session('success'))
                 <div class="alert alert-success" role="status">{{ session('success') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
             @endif
 
             @yield('content')
@@ -282,4 +302,3 @@
 </body>
 
 </html>
-

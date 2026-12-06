@@ -86,7 +86,7 @@ class AdminDashboardTest extends TestCase
             ->assertViewHas('jumlahKaryawan', 3)
             ->assertViewHas('jumlahHadir', 2)
             ->assertViewHas('jumlahTerlambat', 1)
-            ->assertSee('Total karyawan')
+            ->assertSee('Total mahasiswa')
             ->assertSee('Sudah hadir')
             ->assertSee('Terlambat');
     }

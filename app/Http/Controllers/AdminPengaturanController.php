@@ -18,8 +18,6 @@ class AdminPengaturanController extends Controller
         $pengaturan = PengaturanKantor::ambil();
 
         return view('admin.pengaturan.edit', [
-            'admin' => auth('web')->user(),
-            'hariIni' => today(),
             'pengaturan' => $pengaturan,
         ]);
     }
