@@ -83,9 +83,9 @@ class PengajuanIzinKaryawanTest extends TestCase
             ->assertSee('Jenis Pengajuan');
     }
 
-    public function test_karyawan_can_submit_pengajuan_successfully_with_auto_approved_status(): void
+    public function test_karyawan_can_submit_pengajuan_successfully_with_waiting_status(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $karyawan = $this->buatKaryawan('1000000001');
 
         $file = UploadedFile::fake()->create('surat-dokter.pdf', 100, 'application/pdf');
@@ -109,10 +109,10 @@ class PengajuanIzinKaryawanTest extends TestCase
         $this->assertEquals('sakit', $pengajuan->jenis);
         $this->assertEquals('2026-11-20', $pengajuan->tgl_mulai->format('Y-m-d'));
         $this->assertEquals('2026-11-22', $pengajuan->tgl_selesai->format('Y-m-d'));
-        $this->assertEquals('disetujui', $pengajuan->status);
+        $this->assertEquals('menunggu', $pengajuan->status);
         $this->assertEquals(3, $pengajuan->jumlah_hari);
         $this->assertNotNull($pengajuan->lampiran);
-        Storage::disk('public')->assertExists($pengajuan->lampiran);
+        Storage::disk('local')->assertExists($pengajuan->lampiran);
     }
 
     public function test_pengajuan_fails_when_tgl_selesai_is_before_tgl_mulai(): void
@@ -223,7 +223,7 @@ class PengajuanIzinKaryawanTest extends TestCase
             'tgl_selesai' => '2026-12-03',
             'jenis' => 'sakit',
             'keterangan' => 'Demam tinggi',
-            'status' => 'pending',
+            'status' => 'menunggu',
         ]);
 
         PengajuanIzin::create([

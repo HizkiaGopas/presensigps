@@ -97,7 +97,7 @@ class MahasiswaJadwalPresensiTest extends TestCase
 
     public function test_mahasiswa_can_attend_multiple_sessions_in_one_day_and_lateness_uses_session_start(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $this->aturKampus();
 
         $mhs7A = $this->buatMahasiswa('320260001', 'Cohort-7', 'A');
@@ -178,8 +178,8 @@ class MahasiswaJadwalPresensiTest extends TestCase
 
         // Kedua file selfie tersimpan terpisah
         $this->assertNotSame($presensiPagi->foto_in, $presensiSiang->foto_in);
-        Storage::disk('public')->assertExists($presensiPagi->foto_in);
-        Storage::disk('public')->assertExists($presensiSiang->foto_in);
+        Storage::disk('local')->assertExists($presensiPagi->foto_in);
+        Storage::disk('local')->assertExists($presensiSiang->foto_in);
     }
 
     public function test_presensi_rejects_outside_time_window_and_wrong_class(): void

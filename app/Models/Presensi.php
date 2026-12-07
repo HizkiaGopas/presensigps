@@ -23,11 +23,8 @@ class Presensi extends Model
         'jadwal_kuliah_id',
         'tgl_presensi',
         'jam_in',
-        'jam_out',
         'foto_in',
-        'foto_out',
         'lokasi_in',
-        'lokasi_out',
     ];
 
     protected $casts = [

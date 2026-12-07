@@ -71,7 +71,7 @@ class QrPresensiSesiTest extends TestCase
 
     public function test_dosen_endpoint_returns_valid_qr_payload_and_mahasiswa_can_use_it(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $this->aturKampus();
 
         Carbon::setTestNow(Carbon::parse('2026-12-01 08:10:00'));
@@ -116,7 +116,7 @@ class QrPresensiSesiTest extends TestCase
 
     public function test_six_digit_code_is_accepted_for_the_bound_session(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $this->aturKampus();
 
         Carbon::setTestNow(Carbon::parse('2026-12-01 08:10:00'));
@@ -151,7 +151,7 @@ class QrPresensiSesiTest extends TestCase
 
     public function test_expired_qr_token_and_code_are_rejected(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $this->aturKampus();
 
         $sekarang = Carbon::parse('2026-12-01 08:10:00');
@@ -176,7 +176,7 @@ class QrPresensiSesiTest extends TestCase
 
     public function test_qr_token_from_another_session_is_rejected(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $this->aturKampus();
 
         Carbon::setTestNow(Carbon::parse('2026-12-01 08:10:00'));
@@ -196,7 +196,7 @@ class QrPresensiSesiTest extends TestCase
 
     public function test_presensi_without_qr_is_allowed_when_wajib_qr_is_disabled(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $this->aturKampus(false);
 
         Carbon::setTestNow(Carbon::parse('2026-12-01 08:10:00'));

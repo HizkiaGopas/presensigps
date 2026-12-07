@@ -3,21 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\PengajuanIzin;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class AdminPengajuanIzinController extends Controller
 {
-    /**
-     * Tampilkan daftar seluruh pengajuan izin/sakit/cuti karyawan di panel admin.
-     */
     public function index(Request $request)
     {
         $validated = $request->validate([
             'bulan' => ['nullable', 'integer', 'between:1,12'],
             'tahun' => ['nullable', 'integer', 'min:2000', 'max:2100'],
             'jenis' => ['nullable', Rule::in(['izin', 'sakit', 'cuti'])],
-            'status' => ['nullable', Rule::in(['disetujui', 'ditolak'])],
+            'status' => ['nullable', Rule::in(['menunggu', 'disetujui', 'ditolak'])],
             'q' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -49,14 +47,15 @@ class AdminPengajuanIzinController extends Controller
             });
         }
 
-        $pengajuanList = $query->orderBy('tgl_mulai', 'desc')
+        $pengajuanList = $query->orderByRaw("CASE WHEN status = 'menunggu' THEN 0 ELSE 1 END")
+            ->orderBy('tgl_mulai', 'desc')
             ->orderBy('id', 'desc')
             ->paginate(15)
             ->withQueryString();
 
-        // Ringkasan statistik dalam 1 query agregat
         $ringkasan = PengajuanIzin::query()
             ->selectRaw('COUNT(*) AS total')
+            ->selectRaw('COUNT(CASE WHEN status = ? THEN 1 END) AS menunggu', ['menunggu'])
             ->selectRaw('COUNT(CASE WHEN status = ? THEN 1 END) AS disetujui', ['disetujui'])
             ->selectRaw('COUNT(CASE WHEN status = ? THEN 1 END) AS ditolak', ['ditolak'])
             ->first();
@@ -65,37 +64,51 @@ class AdminPengajuanIzinController extends Controller
             'pengajuanList' => $pengajuanList,
             'filters' => $validated,
             'totalPengajuan' => (int) ($ringkasan->total ?? 0),
+            'totalMenunggu' => (int) ($ringkasan->menunggu ?? 0),
             'totalDisetujui' => (int) ($ringkasan->disetujui ?? 0),
             'totalDitolak' => (int) ($ringkasan->ditolak ?? 0),
         ]);
     }
 
-    /**
-     * Admin menolak pengajuan izin/sakit karyawan.
-     */
-    public function tolak(Request $request, PengajuanIzin $pengajuan)
+    public function tolak(Request $request, PengajuanIzin $pengajuan, AuditLogger $auditLogger)
     {
         $validated = $request->validate([
             'alasan_tolak' => ['nullable', 'string', 'max:500'],
         ]);
 
+        $alasan = $validated['alasan_tolak'] ?? 'Ditolak oleh administrator.';
+        $statusLama = $pengajuan->status;
+
         $pengajuan->update([
             'status' => 'ditolak',
-            'alasan_tolak' => $validated['alasan_tolak'] ?? 'Ditolak oleh administrator.',
+            'alasan_tolak' => $alasan,
         ]);
+
+        $auditLogger->catat(
+            'pengajuan.tolak',
+            $pengajuan,
+            ['status' => $statusLama],
+            ['status' => 'ditolak', 'alasan_tolak' => $alasan]
+        );
 
         return back()->with('success', 'Pengajuan '.ucfirst($pengajuan->jenis).' milik '.($pengajuan->karyawan->nama_lengkap ?? $pengajuan->nik).' berhasil ditolak.');
     }
 
-    /**
-     * Admin menyetujui kembali pengajuan yang sebelumnya ditolak.
-     */
-    public function setujui(Request $request, PengajuanIzin $pengajuan)
+    public function setujui(Request $request, PengajuanIzin $pengajuan, AuditLogger $auditLogger)
     {
+        $statusLama = $pengajuan->status;
+
         $pengajuan->update([
             'status' => 'disetujui',
             'alasan_tolak' => null,
         ]);
+
+        $auditLogger->catat(
+            'pengajuan.setujui',
+            $pengajuan,
+            ['status' => $statusLama],
+            ['status' => 'disetujui']
+        );
 
         return back()->with('success', 'Pengajuan '.ucfirst($pengajuan->jenis).' milik '.($pengajuan->karyawan->nama_lengkap ?? $pengajuan->nik).' berhasil disetujui.');
     }

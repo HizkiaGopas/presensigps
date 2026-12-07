@@ -148,8 +148,8 @@
                                     @if ($p && $p->jam_in)
                                         <div class="fw-semibold">{{ \Illuminate\Support\Carbon::parse($p->jam_in)->format('H:i') }} WIB</div>
                                         @if ($p->foto_in)
-                                            <a href="{{ asset('storage/'.ltrim($p->foto_in, '/')) }}" target="_blank" rel="noopener noreferrer" class="d-inline-block mt-2">
-                                                <img src="{{ asset('storage/'.ltrim($p->foto_in, '/')) }}" alt="Foto selfie {{ $mhs->nama_lengkap }}"
+                                            <a href="{{ route('files.absensi', $p) }}" target="_blank" rel="noopener noreferrer" class="d-inline-block mt-2">
+                                                <img src="{{ route('files.absensi', $p) }}" alt="Foto selfie {{ $mhs->nama_lengkap }}"
                                                      width="68" height="68" loading="lazy" class="rounded object-fit-cover border">
                                             </a>
                                         @endif
@@ -204,9 +204,9 @@
                                 <td>
                                     @if ($mhs->jam_in)
                                         <div class="fw-semibold">{{ \Illuminate\Support\Carbon::parse($mhs->jam_in)->format('H:i') }} WIB</div>
-                                        @if ($mhs->foto_in)
-                                            <a href="{{ asset('storage/'.ltrim($mhs->foto_in, '/')) }}" target="_blank" rel="noopener noreferrer" class="d-inline-block mt-2">
-                                                <img src="{{ asset('storage/'.ltrim($mhs->foto_in, '/')) }}" alt="Foto selfie {{ $mhs->nama_lengkap }}"
+                                        @if ($mhs->foto_in && $mhs->presensi_id)
+                                            <a href="{{ route('files.absensi', ['presensi' => $mhs->presensi_id]) }}" target="_blank" rel="noopener noreferrer" class="d-inline-block mt-2">
+                                                <img src="{{ route('files.absensi', ['presensi' => $mhs->presensi_id]) }}" alt="Foto selfie {{ $mhs->nama_lengkap }}"
                                                      width="72" height="72" loading="lazy" class="rounded object-fit-cover border">
                                             </a>
                                         @endif

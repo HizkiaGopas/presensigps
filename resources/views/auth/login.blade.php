@@ -14,14 +14,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{asset('assets/img/icon/192x192.png') }}">
     <link rel="stylesheet" href="{{asset('assets/css/style.css') }}">
     <link rel="stylesheet" href="{{asset('assets/css/mobile-ux.css') }}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            corePlugins: {
-                preflight: false
-            }
-        };
-    </script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="manifest" href="{{asset('assets/manifest.json') }}">
 </head>
 

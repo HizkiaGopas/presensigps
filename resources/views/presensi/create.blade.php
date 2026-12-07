@@ -586,7 +586,9 @@
             if (btnUlangi) btnUlangi.classList.add('d-none');
         }
 
-        Webcam.attach('#camera-preview');
+        if (typeof Webcam !== 'undefined') {
+            Webcam.attach('#camera-preview');
+        }
     }
 
     function tutupPemindaiQr() {
@@ -602,6 +604,10 @@
 
         pulihkanKameraSelfie();
     }
+
+    window.addEventListener('pagehide', function () {
+        hentikanStreamQr();
+    });
 
     function pindaiBingkaiQr() {
         if (!pemindaiQrAktif) return;

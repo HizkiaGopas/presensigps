@@ -22,13 +22,12 @@ class AdminExportPresensiTest extends TestCase
         ]);
     }
 
-    private function buatPresensi(string $nik, string $tgl, ?string $jamIn = null, ?string $jamOut = null): Presensi
+    private function buatPresensi(string $nik, string $tgl, ?string $jamIn = null): Presensi
     {
         return Presensi::create([
             'nik' => $nik,
             'tgl_presensi' => $tgl,
             'jam_in' => $jamIn,
-            'jam_out' => $jamOut,
         ]);
     }
 
@@ -57,7 +56,7 @@ class AdminExportPresensiTest extends TestCase
     {
         $admin = User::factory()->create();
         $this->buatKaryawan('1000000001', 'Andi');
-        $this->buatPresensi('1000000001', '2026-11-01', '08:00:00', '17:00:00');
+        $this->buatPresensi('1000000001', '2026-11-01', '08:00:00');
 
         $response = $this->actingAs($admin, 'web')
             ->get(route('admin.rekap.export.excel', ['bulan' => 11, 'tahun' => 2026]));
@@ -71,7 +70,7 @@ class AdminExportPresensiTest extends TestCase
     {
         $admin = User::factory()->create();
         $this->buatKaryawan('1000000001', 'Budi');
-        $this->buatPresensi('1000000001', '2026-11-02', '08:35:00', '17:00:00');
+        $this->buatPresensi('1000000001', '2026-11-02', '08:35:00');
 
         $response = $this->actingAs($admin, 'web')
             ->get(route('admin.rekap.export.pdf', ['bulan' => 11, 'tahun' => 2026]));
@@ -85,7 +84,7 @@ class AdminExportPresensiTest extends TestCase
     {
         $admin = User::factory()->create();
         $this->buatKaryawan('1000000001', 'Citra');
-        $this->buatPresensi('1000000001', '2026-11-04', '07:55:00', '17:00:00');
+        $this->buatPresensi('1000000001', '2026-11-04', '07:55:00');
 
         $response = $this->actingAs($admin, 'web')
             ->get(route('admin.presensi.export.excel', ['tanggal' => '2026-11-04']));
@@ -99,7 +98,7 @@ class AdminExportPresensiTest extends TestCase
     {
         $admin = User::factory()->create();
         $this->buatKaryawan('1000000001', 'Doni');
-        $this->buatPresensi('1000000001', '2026-11-04', '08:00:00', '17:00:00');
+        $this->buatPresensi('1000000001', '2026-11-04', '08:00:00');
 
         $response = $this->actingAs($admin, 'web')
             ->get(route('admin.presensi.export.pdf', ['tanggal' => '2026-11-04']));

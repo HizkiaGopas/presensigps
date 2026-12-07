@@ -177,7 +177,7 @@ class PresensiController extends Controller
 
         $namaFile = $nim.'-'.$jadwal->tanggal->format('Y-m-d').'-s'.$jadwal->id.'.jpg';
         $pathFile = 'uploads/absensi/'.$namaFile;
-        Storage::disk('public')->put($pathFile, $fotoDecoded);
+        Storage::disk('local')->put($pathFile, $fotoDecoded);
 
         $presensi = Presensi::create([
             'nik' => $nim,

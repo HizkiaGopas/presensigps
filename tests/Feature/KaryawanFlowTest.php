@@ -112,7 +112,7 @@ class KaryawanFlowTest extends TestCase
 
     public function test_presensi_masuk_records_attendance_within_radius(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $karyawan = $this->buatMahasiswa('2024001');
         $jadwal = $this->buatJadwalAktif();
@@ -147,7 +147,7 @@ class KaryawanFlowTest extends TestCase
         $this->assertNotNull($presensi->jam_in);
         $this->assertNotNull($presensi->foto_in);
         $this->assertEquals('-6.20005,106.81667', $presensi->lokasi_in);
-        Storage::disk('public')->assertExists($presensi->foto_in);
+        Storage::disk('local')->assertExists($presensi->foto_in);
     }
 
     public function test_presensi_fails_when_user_is_outside_radius(): void
@@ -319,7 +319,7 @@ class KaryawanFlowTest extends TestCase
 
     public function test_presensi_rejects_corrupted_base64_photo_payload(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $karyawan = $this->buatMahasiswa('2024001');
         $jadwal = $this->buatJadwalAktif();

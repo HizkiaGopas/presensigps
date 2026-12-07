@@ -80,7 +80,7 @@ class PengajuanIzinController extends Controller
         if ($request->hasFile('lampiran')) {
             $file = $request->file('lampiran');
             $filename = $nik.'-'.date('YmdHis').'.'.$file->getClientOriginalExtension();
-            $lampiranPath = $file->storeAs('uploads/lampiran_izin', $filename, 'public');
+            $lampiranPath = $file->storeAs('uploads/lampiran_izin', $filename, 'local');
         }
 
         PengajuanIzin::create([
@@ -90,7 +90,7 @@ class PengajuanIzinController extends Controller
             'jenis' => $validated['jenis'],
             'keterangan' => $validated['keterangan'],
             'lampiran' => $lampiranPath,
-            'status' => 'disetujui',
+            'status' => 'menunggu',
         ]);
 
         return redirect()->route('pengajuan.index')

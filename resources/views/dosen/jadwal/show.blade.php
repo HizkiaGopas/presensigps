@@ -144,8 +144,8 @@
                                 @if ($p)
                                     <div class="d-flex align-items-center gap-2">
                                         @if ($p->foto_in)
-                                            <a href="{{ asset('storage/'.ltrim($p->foto_in, '/')) }}" target="_blank" rel="noopener noreferrer">
-                                                <img src="{{ asset('storage/'.ltrim($p->foto_in, '/')) }}" alt="Foto {{ $mhs->nama_lengkap }}"
+                                            <a href="{{ route('files.absensi', $p) }}" target="_blank" rel="noopener noreferrer">
+                                                <img src="{{ route('files.absensi', $p) }}" alt="Foto {{ $mhs->nama_lengkap }}"
                                                      width="48" height="48" class="rounded object-fit-cover border">
                                             </a>
                                         @endif

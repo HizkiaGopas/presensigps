@@ -44,7 +44,7 @@ class AdminMonitoringPresensiTest extends TestCase
             'mata_kuliah' => 'Kriptografi A',
         ]);
 
-        Presensi::create([
+        $presensiAndi = Presensi::create([
             'nik' => '1000000001',
             'jadwal_kuliah_id' => $jadwal->id,
             'tgl_presensi' => '2026-06-15',
@@ -67,7 +67,7 @@ class AdminMonitoringPresensiTest extends TestCase
             ->assertSee('Andi Hadir')
             ->assertSee('Budi Belum Hadir')
             ->assertSee('Citra Hadir Kemarin')
-            ->assertSee('uploads/absensi/andi-in.jpg')
+            ->assertSee(route('files.absensi', $presensiAndi), false)
             ->assertSee('https://www.google.com/maps?q=-6.2000%2C106.8166', false)
             ->assertSee('2026-06-15');
 

@@ -28,6 +28,7 @@
                 <label for="status" class="form-label small fw-semibold mb-1">Status</label>
                 <select name="status" id="status" class="form-select">
                     <option value="">Semua</option>
+                    <option value="menunggu" {{ ($filters['status'] ?? '') == 'menunggu' ? 'selected' : '' }}>Menunggu</option>
                     <option value="disetujui" {{ ($filters['status'] ?? '') == 'disetujui' ? 'selected' : '' }}>Disetujui</option>
                     <option value="ditolak" {{ ($filters['status'] ?? '') == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
                 </select>
@@ -57,9 +58,8 @@
         </form>
     </div>
 
-    {{-- Ringkasan Total --}}
     <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-4">
+        <div class="col-12 col-sm-6 col-xl-3">
             <section class="admin-stat-card card">
                 <div class="card-body p-3 p-md-4">
                     <div class="small text-secondary fw-semibold">Total Pengajuan</div>
@@ -67,7 +67,16 @@
                 </div>
             </section>
         </div>
-        <div class="col-12 col-sm-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="admin-stat-card card">
+                <div class="card-body p-3 p-md-4">
+                    <div class="small text-secondary fw-semibold">Menunggu</div>
+                    <div class="h3 fw-bold text-warning-emphasis mb-0 mt-2">{{ number_format($totalMenunggu, 0, ',', '.') }}</div>
+                    <div class="small text-secondary mt-1">perlu ditinjau</div>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
             <section class="admin-stat-card card">
                 <div class="card-body p-3 p-md-4">
                     <div class="small text-secondary fw-semibold">Disetujui</div>
@@ -76,7 +85,7 @@
                 </div>
             </section>
         </div>
-        <div class="col-12 col-sm-4">
+        <div class="col-12 col-sm-6 col-xl-3">
             <section class="admin-stat-card card">
                 <div class="card-body p-3 p-md-4">
                     <div class="small text-secondary fw-semibold">Ditolak</div>
@@ -139,7 +148,7 @@
                             </td>
                             <td>
                                 @if ($item->lampiran)
-                                    <a href="{{ asset('storage/' . $item->lampiran) }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 11px;">
+                                    <a href="{{ route('files.izin', $item) }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 11px;">
                                         Lihat File
                                     </a>
                                 @else
@@ -156,12 +165,26 @@
                                 @endif
                             </td>
                             <td class="text-end pe-4">
-                                @if ($item->isDisetujui())
+                                @if ($item->isDitolak())
+                                    <form action="{{ route('admin.pengajuan.setujui', $item->id) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                            Setujui
+                                        </button>
+                                    </form>
+                                @else
+                                    @if (! $item->isDisetujui())
+                                        <form action="{{ route('admin.pengajuan.setujui', $item->id) }}" method="POST" class="d-inline me-1">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                                Setujui
+                                            </button>
+                                        </form>
+                                    @endif
                                     <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalTolak{{ $item->id }}">
                                         Tolak
                                     </button>
 
-                                    {{-- Modal Tolak --}}
                                     <div class="modal fade text-start" id="modalTolak{{ $item->id }}" tabindex="-1" aria-labelledby="modalTolakLabel{{ $item->id }}" aria-hidden="true">
                                         <div class="modal-dialog">
                                             <div class="modal-content">
@@ -186,13 +209,6 @@
                                             </div>
                                         </div>
                                     </div>
-                                @elseif ($item->isDitolak())
-                                    <form action="{{ route('admin.pengajuan.setujui', $item->id) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-success">
-                                            Setujui
-                                        </button>
-                                    </form>
                                 @endif
                             </td>
                         </tr>

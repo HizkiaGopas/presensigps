@@ -3,16 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\PengaturanKantor;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 
 class AdminPengaturanController extends Controller
 {
-    // =============================================
-    // METHOD: edit()
-    // Tampilkan form pengaturan koordinat kantor.
-    // Pengaturan disimpan sebagai satu baris tunggal (id = 1).
-    // Jika belum ada, tampilkan form kosong.
-    // =============================================
+    private const KOLOM_AUDIT = ['lat_kantor', 'lng_kantor', 'radius_maks', 'wajib_qr'];
+
     public function edit()
     {
         $pengaturan = PengaturanKantor::ambil();
@@ -22,13 +19,7 @@ class AdminPengaturanController extends Controller
         ]);
     }
 
-    // =============================================
-    // METHOD: update()
-    // Simpan atau perbarui pengaturan koordinat kantor.
-    // Menggunakan updateOrCreate dengan id = 1 agar
-    // hanya ada satu baris pengaturan.
-    // =============================================
-    public function update(Request $request)
+    public function update(Request $request, AuditLogger $auditLogger)
     {
         $dataValid = $request->validate([
             'lat_kantor' => ['required', 'numeric', 'between:-90,90'],
@@ -39,9 +30,19 @@ class AdminPengaturanController extends Controller
 
         $dataValid['wajib_qr'] = $request->boolean('wajib_qr');
 
-        PengaturanKantor::updateOrCreate(
+        $sebelum = PengaturanKantor::ambil();
+        $nilaiLama = $sebelum?->only(self::KOLOM_AUDIT);
+
+        $pengaturan = PengaturanKantor::updateOrCreate(
             ['id' => 1],
             $dataValid
+        );
+
+        $auditLogger->catat(
+            $sebelum ? 'pengaturan.updated' : 'pengaturan.created',
+            $pengaturan,
+            $nilaiLama,
+            $pengaturan->only(self::KOLOM_AUDIT)
         );
 
         return redirect()

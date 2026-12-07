@@ -15,6 +15,7 @@ use App\Http\Controllers\JadwalMahasiswaController;
 use App\Http\Controllers\KaryawanController;
 use App\Http\Controllers\PengajuanIzinController;
 use App\Http\Controllers\PresensiController;
+use App\Http\Controllers\PrivateFileController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -28,8 +29,14 @@ Route::get('/', function () {
 });
 
 // Route Autentikasi Mahasiswa (guard: karyawan)
-Route::post('/proseslogin', [AuthController::class, 'proseslogin'])->name('proseslogin');
+Route::post('/proseslogin', [AuthController::class, 'proseslogin'])
+    ->middleware('throttle:5,1')
+    ->name('proseslogin');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Berkas privat presensi & lampiran izin (akses divalidasi di controller)
+Route::get('/files/absensi/{presensi}', [PrivateFileController::class, 'absensi'])->name('files.absensi');
+Route::get('/files/izin/{pengajuan}', [PrivateFileController::class, 'izin'])->name('files.izin');
 
 // Portal Dosen (Read-Only Monitoring, guard: dosen)
 Route::prefix('dosen')->name('dosen.')->group(function () {
@@ -101,10 +108,14 @@ Route::middleware('auth:karyawan')->group(function () {
     // Route Presensi
     Route::get('/presensi/histori', [PresensiController::class, 'histori'])->name('presensi.histori');
     Route::get('/presensi', [PresensiController::class, 'index'])->name('presensi.index');
-    Route::post('/presensi', [PresensiController::class, 'store'])->name('presensi.store');
+    Route::post('/presensi', [PresensiController::class, 'store'])
+        ->middleware('throttle:15,1')
+        ->name('presensi.store');
 
     // Route Pengajuan Izin / Sakit / Cuti
     Route::get('/pengajuan', [PengajuanIzinController::class, 'index'])->name('pengajuan.index');
     Route::get('/pengajuan/create', [PengajuanIzinController::class, 'create'])->name('pengajuan.create');
-    Route::post('/pengajuan', [PengajuanIzinController::class, 'store'])->name('pengajuan.store');
+    Route::post('/pengajuan', [PengajuanIzinController::class, 'store'])
+        ->middleware('throttle:15,1')
+        ->name('pengajuan.store');
 });

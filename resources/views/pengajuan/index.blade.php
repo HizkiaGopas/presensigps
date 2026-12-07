@@ -91,7 +91,7 @@
                         {{-- Lampiran Dokumen jika ada --}}
                         @if($item->lampiran)
                             <div class="mt-3 pt-2" style="border-top: 1px solid #f8fafc;">
-                                <a href="{{ asset('storage/' . $item->lampiran) }}" target="_blank"
+                                <a href="{{ route('files.izin', $item) }}" target="_blank"
                                    class="btn btn-outline-primary btn-sm" style="font-size: 12px; border-radius: 8px; padding: 4px 10px;">
                                     <ion-icon name="attach-outline" style="vertical-align: -2px;"></ion-icon> Lihat Lampiran
                                 </a>
