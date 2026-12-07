@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Models\JadwalKuliah;
 use App\Models\Karyawan;
+use App\Support\AkademikNormalizer;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -15,7 +16,6 @@ class MahasiswaImport implements SkipsEmptyRows, ToCollection, WithHeadingRow
 
     public int $updated = 0;
 
-    /** @var array<int, array{baris: int, nim: string, pesan: string}> */
     public array $errors = [];
 
     public function __construct(
@@ -26,7 +26,7 @@ class MahasiswaImport implements SkipsEmptyRows, ToCollection, WithHeadingRow
     public function collection(Collection $rows): void
     {
         foreach ($rows as $index => $row) {
-            $baris = $index + 2; // Baris 1 adalah heading
+            $baris = $index + 2;
             $nim = trim((string) ($row['nim'] ?? $row['nik'] ?? ''));
             $nama = trim((string) ($row['nama_lengkap'] ?? $row['nama'] ?? ''));
             $cohortRaw = trim((string) ($row['cohort'] ?? $row['angkatan'] ?? ''));
@@ -58,8 +58,8 @@ class MahasiswaImport implements SkipsEmptyRows, ToCollection, WithHeadingRow
                 continue;
             }
 
-            $cohort = $this->normalisasiCohort($cohortRaw);
-            if ($cohortRaw !== '' && $cohort === null) {
+            $cohort = AkademikNormalizer::cohort($cohortRaw);
+            if ($cohortRaw !== '' && ($cohort === null || ! in_array($cohort, JadwalKuliah::DAFTAR_COHORT, true))) {
                 $this->errors[] = [
                     'baris' => $baris,
                     'nim' => $nim,
@@ -69,8 +69,8 @@ class MahasiswaImport implements SkipsEmptyRows, ToCollection, WithHeadingRow
                 continue;
             }
 
-            $kelas = $this->normalisasiKelas($kelasRaw);
-            if ($kelasRaw !== '' && ! in_array(mb_strtolower($kelasRaw), ['-', 'umum', 'gabungan'], true) && $kelas === null) {
+            $kelas = AkademikNormalizer::kelas($kelasRaw);
+            if ($kelasRaw !== '' && ! in_array(mb_strtolower($kelasRaw), ['-', 'umum', 'gabungan', 'semua', 'all'], true) && $kelas === null) {
                 $this->errors[] = [
                     'baris' => $baris,
                     'nim' => $nim,
@@ -126,35 +126,5 @@ class MahasiswaImport implements SkipsEmptyRows, ToCollection, WithHeadingRow
                 $this->inserted++;
             }
         }
-    }
-
-    private function normalisasiCohort(string $raw): ?string
-    {
-        if ($raw === '') {
-            return null;
-        }
-
-        if (preg_match('/^(?:cohort[-\s]*)?([4-7])$/iu', $raw, $m)) {
-            $kandidat = 'Cohort-'.$m[1];
-
-            return in_array($kandidat, JadwalKuliah::DAFTAR_COHORT, true) ? $kandidat : null;
-        }
-
-        return in_array($raw, JadwalKuliah::DAFTAR_COHORT, true) ? $raw : null;
-    }
-
-    private function normalisasiKelas(string $raw): ?string
-    {
-        if ($raw === '' || in_array(mb_strtolower($raw), ['-', 'umum', 'gabungan'], true)) {
-            return null;
-        }
-
-        if (preg_match('/^(?:kelas\s*)?([a-d])$/iu', $raw, $m)) {
-            $kandidat = strtoupper($m[1]);
-
-            return in_array($kandidat, JadwalKuliah::DAFTAR_KELAS, true) ? $kandidat : null;
-        }
-
-        return null;
     }
 }

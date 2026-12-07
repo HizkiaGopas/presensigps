@@ -12,13 +12,10 @@ use Illuminate\Support\Facades\Storage;
 
 class PresensiController extends Controller
 {
-    /** @deprecated Gunakan pengaturan dari panel admin. */
     const LAT_KANTOR = -6.200000;
 
-    /** @deprecated Gunakan pengaturan dari panel admin. */
     const LNG_KANTOR = 106.816666;
 
-    /** @deprecated Gunakan pengaturan dari panel admin. */
     const RADIUS_MAKS = 100;
 
     private function ambilKonfigKampus(): ?array
@@ -36,15 +33,13 @@ class PresensiController extends Controller
         return null;
     }
 
-    /**
-     * Halaman form presensi 1x per sesi mata kuliah.
-     */
     public function index(Request $request)
     {
         $mahasiswa = Auth::guard('karyawan')->user();
         $nim = $mahasiswa->nik;
-        $hariIni = Carbon::today();
-        $sekarang = Carbon::now();
+        $tz = config('app.timezone');
+        $hariIni = Carbon::today($tz);
+        $sekarang = Carbon::now($tz);
 
         $jadwalId = $request->integer('jadwal_id') ?: null;
 
@@ -54,7 +49,7 @@ class PresensiController extends Controller
             ->get();
 
         $presensiHariIniMap = Presensi::where('nik', $nim)
-            ->whereDate('tgl_presensi', $hariIni)
+            ->whereDate('tgl_presensi', $hariIni->toDateString())
             ->whereNotNull('jadwal_kuliah_id')
             ->get()
             ->keyBy('jadwal_kuliah_id');
@@ -68,12 +63,7 @@ class PresensiController extends Controller
                     ->with('error', 'Sesi jadwal kuliah tidak ditemukan untuk angkatan/kelas Anda hari ini.');
             }
         } else {
-            // Pilih otomatis sesi yang sedang terbuka & belum dipresensi, atau sesi berikutnya hari ini
-            $jadwalTerpilih = $jadwalHariIni->first(function (JadwalKuliah $j) use ($presensiHariIniMap, $sekarang): bool {
-                return ! $presensiHariIniMap->has($j->id) && $j->bisaPresensiSekarang($sekarang);
-            }) ?? $jadwalHariIni->first(function (JadwalKuliah $j) use ($presensiHariIniMap): bool {
-                return ! $presensiHariIniMap->has($j->id);
-            }) ?? $jadwalHariIni->first();
+            $jadwalTerpilih = JadwalKuliah::pilihSesiDefault($jadwalHariIni, $presensiHariIniMap, $sekarang);
         }
 
         $presensiSesiIni = $jadwalTerpilih ? $presensiHariIniMap->get($jadwalTerpilih->id) : null;
@@ -82,7 +72,7 @@ class PresensiController extends Controller
         }
 
         $sudahPresensiSesi = $presensiSesiIni !== null;
-        $bisaPresensiWaktu = $jadwalTerpilih ? $jadwalTerpilih->bisaPresensiSekarang($sekarang) : false;
+        $bisaPresensiWaktu = $jadwalTerpilih ? $jadwalTerpilih->isSedangBuka($sekarang) : false;
         $statusWaktuSesi = $jadwalTerpilih ? $jadwalTerpilih->statusWaktu($sekarang) : null;
 
         $konfig = $this->ambilKonfigKampus();
@@ -103,9 +93,6 @@ class PresensiController extends Controller
         ]);
     }
 
-    /**
-     * Proses simpan 1x presensi hadir pada sesi mata kuliah terpilih.
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -120,9 +107,8 @@ class PresensiController extends Controller
 
         $mahasiswa = Auth::guard('karyawan')->user();
         $nim = $mahasiswa->nik;
-        $sekarang = Carbon::now();
+        $sekarang = Carbon::now(config('app.timezone'));
 
-        // Pastikan jadwal benar-benar milik cohort & kelas mahasiswa ini
         $jadwal = JadwalKuliah::untukMahasiswa($mahasiswa)
             ->whereKey((int) $request->input('jadwal_kuliah_id'))
             ->first();
@@ -131,8 +117,7 @@ class PresensiController extends Controller
             return back()->with('error', 'Jadwal kuliah tersebut bukan milik angkatan/kelas Anda.');
         }
 
-        // Validasi jendela waktu: buka 15 menit sebelum jam_mulai s/d jam_selesai
-        if (! $jadwal->bisaPresensiSekarang($sekarang)) {
+        if (! $jadwal->isSedangBuka($sekarang)) {
             $buka = $jadwal->waktuBukaPresensi()->format('H:i');
             $tutup = $jadwal->selesaiCarbon()->format('H:i');
 
@@ -142,7 +127,6 @@ class PresensiController extends Controller
             );
         }
 
-        // Tolak presensi ganda pada sesi yang sama
         $sudahAda = Presensi::where('nik', $nim)
             ->where('jadwal_kuliah_id', $jadwal->id)
             ->exists();
@@ -151,7 +135,6 @@ class PresensiController extends Controller
             return back()->with('error', 'Anda sudah melakukan presensi pada sesi mata kuliah ini.');
         }
 
-        // Hitung & validasi jarak Haversine di backend
         $latUser = (float) $request->latitude;
         $lngUser = (float) $request->longitude;
         $konfig = $this->ambilKonfigKampus();
@@ -167,7 +150,6 @@ class PresensiController extends Controller
             );
         }
 
-        // Decode & simpan foto base64 strict
         $fotoData = explode(',', (string) $request->foto);
         if (count($fotoData) < 2) {
             return back()->with('error', 'Format foto tidak valid. Silakan ambil foto ulang.');
@@ -199,14 +181,12 @@ class PresensiController extends Controller
             ->with('success', "Presensi {$jadwal->mata_kuliah} berhasil dicatat ({$statusTeks}) pada {$sekarang->format('H:i')} WIB.");
     }
 
-    /**
-     * Halaman riwayat presensi mahasiswa berdasarkan bulan dan tahun.
-     */
     public function histori(Request $request)
     {
         $nim = Auth::guard('karyawan')->user()->nik;
-        $bulan = $request->input('bulan', Carbon::now()->month);
-        $tahun = $request->input('tahun', Carbon::now()->year);
+        $sekarang = Carbon::now(config('app.timezone'));
+        $bulan = $request->input('bulan', $sekarang->month);
+        $tahun = $request->input('tahun', $sekarang->year);
 
         $presensiList = Presensi::with('jadwalKuliah')
             ->where('nik', $nim)

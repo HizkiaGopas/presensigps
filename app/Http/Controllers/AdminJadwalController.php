@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Dosen;
 use App\Models\JadwalKuliah;
+use App\Services\ExcelJadwalParserService;
 use App\Services\PdfJadwalParserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -66,22 +67,31 @@ class AdminJadwalController extends Controller
         return view('admin.jadwal.import');
     }
 
-    public function importPreview(Request $request, PdfJadwalParserService $parser)
+    public function importPreview(Request $request, PdfJadwalParserService $pdfParser, ExcelJadwalParserService $excelParser)
     {
         $request->validate([
-            'file_pdf' => ['required', 'file', 'mimes:pdf', 'max:10240'],
+            'file_jadwal' => ['nullable', 'required_without:file_pdf', 'file', 'mimes:pdf,xlsx,xls', 'max:10240'],
+            'file_pdf' => ['nullable', 'required_without:file_jadwal', 'file', 'mimes:pdf,xlsx,xls', 'max:10240'],
         ], [
-            'file_pdf.required' => 'Silakan pilih file PDF jadwal mingguan terlebih dahulu.',
-            'file_pdf.mimes' => 'File harus berformat PDF.',
-            'file_pdf.max' => 'Ukuran file PDF maksimal 10 MB.',
+            'file_jadwal.required_without' => 'Silakan pilih file jadwal mingguan (PDF atau Excel) terlebih dahulu.',
+            'file_jadwal.mimes' => 'File harus berformat PDF (.pdf) atau Excel (.xlsx/.xls).',
+            'file_jadwal.max' => 'Ukuran file jadwal maksimal 10 MB.',
+            'file_pdf.required_without' => 'Silakan pilih file jadwal mingguan (PDF atau Excel) terlebih dahulu.',
+            'file_pdf.mimes' => 'File harus berformat PDF (.pdf) atau Excel (.xlsx/.xls).',
+            'file_pdf.max' => 'Ukuran file jadwal maksimal 10 MB.',
         ]);
 
-        $file = $request->file('file_pdf');
-        $storedPath = $file->store('uploads/jadwal_pdf', 'public');
+        $file = $request->file('file_jadwal') ?? $request->file('file_pdf');
+        $ext = strtolower((string) $file->getClientOriginalExtension());
+        $isExcel = in_array($ext, ['xlsx', 'xls'], true);
+
+        $storedPath = $file->store($isExcel ? 'uploads/jadwal_excel' : 'uploads/jadwal_pdf', 'public');
         $fullPath = Storage::disk('public')->path($storedPath);
 
         $dosenList = Dosen::orderBy('nama_lengkap')->get();
-        $hasil = $parser->parseFile($fullPath, $dosenList);
+        $hasil = $isExcel
+            ? $excelParser->parseFile($fullPath, $dosenList, $file->getClientOriginalName())
+            : $pdfParser->parseFile($fullPath, $dosenList);
 
         return view('admin.jadwal.preview', [
             'meta' => $hasil['meta'],
@@ -89,6 +99,7 @@ class AdminJadwalController extends Controller
             'warnings' => $hasil['warnings'],
             'sumberFile' => $storedPath,
             'dosenList' => $dosenList,
+            'formatSumber' => $isExcel ? 'Excel' : 'PDF',
         ]);
     }
 

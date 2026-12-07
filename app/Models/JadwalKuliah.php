@@ -2,18 +2,21 @@
 
 namespace App\Models;
 
+use App\Support\AkademikNormalizer;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class JadwalKuliah extends Model
 {
     use HasFactory;
 
-    /** @var array<int, string> */
     public const DAFTAR_COHORT = [
         'Cohort-4',
         'Cohort-5',
@@ -21,7 +24,6 @@ class JadwalKuliah extends Model
         'Cohort-7',
     ];
 
-    /** @var array<int, string> */
     public const DAFTAR_KELAS = [
         'A',
         'B',
@@ -59,6 +61,22 @@ class JadwalKuliah extends Model
         'toleransi_terlambat_menit' => 'integer',
     ];
 
+    protected function cohort(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value): ?string => AkademikNormalizer::cohort((is_string($value) || is_int($value)) ? $value : null),
+            set: fn (mixed $value): ?string => AkademikNormalizer::cohort((is_string($value) || is_int($value)) ? $value : null),
+        );
+    }
+
+    protected function kelas(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value): ?string => AkademikNormalizer::kelas((is_string($value) || is_int($value)) ? $value : null),
+            set: fn (mixed $value): ?string => AkademikNormalizer::kelas((is_string($value) || is_int($value)) ? $value : null),
+        );
+    }
+
     public function presensi(): HasMany
     {
         return $this->hasMany(Presensi::class, 'jadwal_kuliah_id');
@@ -70,20 +88,20 @@ class JadwalKuliah extends Model
             ->withTimestamps();
     }
 
-    /**
-     * Filter jadwal kuliah yang berlaku untuk angkatan dan kelas mahasiswa.
-     */
     public function scopeUntukMahasiswa(Builder $query, Karyawan $mahasiswa, ?Carbon $tanggal = null): Builder
     {
-        if (! $mahasiswa->cohort) {
+        $cohort = AkademikNormalizer::cohort($mahasiswa->cohort);
+        if (! $cohort) {
             return $query->whereRaw('1 = 0');
         }
 
-        $query->where('cohort', $mahasiswa->cohort);
+        $kelas = AkademikNormalizer::kelas($mahasiswa->kelas);
 
-        if ($mahasiswa->kelas) {
-            $query->where(function (Builder $sub) use ($mahasiswa): void {
-                $sub->where('kelas', $mahasiswa->kelas)
+        $query->where('cohort', $cohort);
+
+        if ($kelas) {
+            $query->where(function (Builder $sub) use ($kelas): void {
+                $sub->where('kelas', $kelas)
                     ->orWhereNull('kelas');
             });
         } else {
@@ -97,9 +115,6 @@ class JadwalKuliah extends Model
         return $query;
     }
 
-    /**
-     * Filter jadwal kuliah yang diajar oleh dosen tertentu.
-     */
     public function scopeUntukDosen(Builder $query, int $dosenId): Builder
     {
         return $query->whereHas('dosen', function (Builder $sub) use ($dosenId): void {
@@ -107,9 +122,6 @@ class JadwalKuliah extends Model
         });
     }
 
-    /**
-     * Urutkan jadwal berdasarkan tanggal, jam mulai, cohort, dan kelas.
-     */
     public function scopeUrutWaktu(Builder $query): Builder
     {
         return $query->orderBy('tanggal')
@@ -118,26 +130,49 @@ class JadwalKuliah extends Model
             ->orderBy('kelas');
     }
 
-    /**
-     * Query mahasiswa yang terdaftar pada angkatan dan kelas sesi ini.
-     */
     public function mahasiswaKelasQuery(): Builder
     {
+        $cohort = AkademikNormalizer::cohort($this->cohort);
+        $kelas = AkademikNormalizer::kelas($this->kelas);
+
         return Karyawan::query()
-            ->where('cohort', $this->cohort)
-            ->when($this->kelas !== null && $this->kelas !== '', function (Builder $q): void {
-                $q->where('kelas', $this->kelas);
+            ->where('cohort', $cohort)
+            ->when($kelas !== null && $kelas !== '', function (Builder $q) use ($kelas): void {
+                $q->where('kelas', $kelas);
             });
+    }
+
+    private function normalisasiJam(?string $jam): string
+    {
+        $bersih = str_replace('.', ':', trim((string) $jam));
+        $bagian = explode(':', $bersih);
+
+        $jamBagian = str_pad((string) ((int) ($bagian[0] ?? 0)), 2, '0', STR_PAD_LEFT);
+        $menitBagian = str_pad((string) ((int) ($bagian[1] ?? 0)), 2, '0', STR_PAD_LEFT);
+        $detikBagian = str_pad((string) ((int) ($bagian[2] ?? 0)), 2, '0', STR_PAD_LEFT);
+
+        return "{$jamBagian}:{$menitBagian}:{$detikBagian}";
+    }
+
+    private function buatCarbonWaktu(?string $jamRaw): Carbon
+    {
+        $tgl = $this->tanggal instanceof CarbonInterface
+            ? $this->tanggal->format('Y-m-d')
+            : substr((string) $this->tanggal, 0, 10);
+
+        $jam = $this->normalisasiJam($jamRaw);
+
+        return Carbon::createFromFormat('Y-m-d H:i:s', "{$tgl} {$jam}", config('app.timezone'));
     }
 
     public function mulaiCarbon(): Carbon
     {
-        return Carbon::parse($this->tanggal->toDateString().' '.$this->jam_mulai);
+        return $this->buatCarbonWaktu($this->jam_mulai);
     }
 
     public function selesaiCarbon(): Carbon
     {
-        return Carbon::parse($this->tanggal->toDateString().' '.$this->jam_selesai);
+        return $this->buatCarbonWaktu($this->jam_selesai);
     }
 
     public function waktuBukaPresensi(): Carbon
@@ -154,32 +189,58 @@ class JadwalKuliah extends Model
         return $this->mulaiCarbon()->addMinutes($menit);
     }
 
+    public function isSedangBuka(?Carbon $sekarang = null): bool
+    {
+        $now = ($sekarang ? $sekarang->copy() : Carbon::now(config('app.timezone')))
+            ->timezone(config('app.timezone'));
+
+        return $now->betweenIncluded($this->waktuBukaPresensi(), $this->selesaiCarbon());
+    }
+
     public function bisaPresensiSekarang(?Carbon $sekarang = null): bool
     {
-        $now = $sekarang ?? Carbon::now();
-
-        return $now->greaterThanOrEqualTo($this->waktuBukaPresensi())
-            && $now->lessThanOrEqualTo($this->selesaiCarbon());
+        return $this->isSedangBuka($sekarang);
     }
 
     public function statusWaktu(?Carbon $sekarang = null): string
     {
-        $now = $sekarang ?? Carbon::now();
+        $now = ($sekarang ? $sekarang->copy() : Carbon::now(config('app.timezone')))
+            ->timezone(config('app.timezone'));
 
         if ($now->lessThan($this->waktuBukaPresensi())) {
             return 'belum_buka';
         }
 
-        if ($now->lessThanOrEqualTo($this->selesaiCarbon())) {
+        if ($this->isSedangBuka($now)) {
             return 'berlangsung';
         }
 
         return 'selesai';
     }
 
+    public static function pilihSesiDefault(Collection $jadwalHariIni, Collection $presensiMap, ?Carbon $sekarang = null): ?self
+    {
+        if ($jadwalHariIni->isEmpty()) {
+            return null;
+        }
+
+        $now = ($sekarang ? $sekarang->copy() : Carbon::now(config('app.timezone')))
+            ->timezone(config('app.timezone'));
+
+        $terurut = $jadwalHariIni
+            ->sortBy(fn (self $jadwal): int => $jadwal->mulaiCarbon()->timestamp)
+            ->values();
+
+        return $terurut->first(
+            fn (self $jadwal): bool => ! $presensiMap->has($jadwal->id) && $jadwal->isSedangBuka($now)
+        ) ?? $terurut->first(
+            fn (self $jadwal): bool => $jadwal->waktuBukaPresensi()->greaterThan($now)
+        ) ?? $terurut->last();
+    }
+
     public function labelKelasLengkap(): string
     {
-        return $this->kelas ? "{$this->cohort} · Kelas {$this->kelas}" : $this->cohort;
+        return $this->kelas ? "{$this->cohort} · Kelas {$this->kelas}" : ($this->cohort ?? '-');
     }
 
     public function daftarNamaDosen(): string
@@ -197,6 +258,9 @@ class JadwalKuliah extends Model
 
     public function ringkasanJam(): string
     {
-        return substr((string) $this->jam_mulai, 0, 5).' - '.substr((string) $this->jam_selesai, 0, 5);
+        $mulai = substr($this->normalisasiJam($this->jam_mulai), 0, 5);
+        $selesai = substr($this->normalisasiJam($this->jam_selesai), 0, 5);
+
+        return "{$mulai} - {$selesai}";
     }
 }

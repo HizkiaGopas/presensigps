@@ -6,37 +6,33 @@ use App\Models\JadwalKuliah;
 use App\Models\PengajuanIzin;
 use App\Models\Presensi;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    /**
-     * Menampilkan dashboard mahasiswa: profil akademik, jadwal kuliah hari ini,
-     * status presensi per sesi, rekap bulanan, dan riwayat presensi bulan berjalan.
-     */
-    public function index()
+    public function index(Request $request)
     {
         $mahasiswa = Auth::guard('karyawan')->user();
         $nim = $mahasiswa->nik;
-        $hariIni = Carbon::today();
-        $sekarang = Carbon::now();
+        $tz = config('app.timezone');
+        $hariIni = Carbon::today($tz);
+        $sekarang = Carbon::now($tz);
         $bulanIni = $hariIni->month;
         $tahunIni = $hariIni->year;
 
-        // Jadwal kuliah hari ini sesuai cohort & kelas mahasiswa
         $jadwalHariIni = JadwalKuliah::with('dosen')
             ->untukMahasiswa($mahasiswa, $hariIni)
             ->urutWaktu()
             ->get();
 
         $presensiHariIniMap = Presensi::where('nik', $nim)
-            ->whereDate('tgl_presensi', $hariIni)
+            ->whereDate('tgl_presensi', $hariIni->toDateString())
             ->whereNotNull('jadwal_kuliah_id')
             ->get()
             ->keyBy('jadwal_kuliah_id');
 
         $sesiHariIni = $jadwalHariIni->map(function (JadwalKuliah $jadwal) use ($presensiHariIniMap, $sekarang): array {
-            /** @var ?Presensi $presensi */
             $presensi = $presensiHariIniMap->get($jadwal->id);
             if ($presensi) {
                 $presensi->setRelation('jadwalKuliah', $jadwal);
@@ -46,14 +42,19 @@ class DashboardController extends Controller
                 'jadwal' => $jadwal,
                 'presensi' => $presensi,
                 'status_waktu' => $jadwal->statusWaktu($sekarang),
-                'bisa_presensi' => ! $presensi && $jadwal->bisaPresensiSekarang($sekarang),
+                'bisa_presensi' => ! $presensi && $jadwal->isSedangBuka($sekarang),
             ];
         });
 
-        // Sesi pertama yang bisa dipresensi saat ini (untuk tombol aksi cepat)
-        $sesiAktif = $sesiHariIni->first(fn (array $s): bool => $s['bisa_presensi']);
+        $jadwalId = $request->integer('jadwal_id') ?: null;
+        $jadwalTerpilih = $jadwalId
+            ? ($jadwalHariIni->firstWhere('id', $jadwalId) ?? JadwalKuliah::pilihSesiDefault($jadwalHariIni, $presensiHariIniMap, $sekarang))
+            : JadwalKuliah::pilihSesiDefault($jadwalHariIni, $presensiHariIniMap, $sekarang);
 
-        // Daftar presensi bulan berjalan
+        $sesiAktif = $jadwalTerpilih
+            ? $sesiHariIni->first(fn (array $s): bool => $s['jadwal']->id === $jadwalTerpilih->id)
+            : null;
+
         $presensiList = Presensi::with('jadwalKuliah')
             ->where('nik', $nim)
             ->whereMonth('tgl_presensi', $bulanIni)
@@ -66,7 +67,6 @@ class DashboardController extends Controller
         $rekapTerlambat = $presensiList->filter(fn (Presensi $p): bool => $p->isTerlambat())->count();
         $tepatWaktu = max(0, $rekapHadir - $rekapTerlambat);
 
-        // Total sesi jadwal wajib mahasiswa pada bulan berjalan
         $targetSesiBulan = JadwalKuliah::query()
             ->untukMahasiswa($mahasiswa)
             ->whereMonth('tanggal', $bulanIni)
@@ -76,7 +76,6 @@ class DashboardController extends Controller
 
         $targetPembanding = max(1, $targetSesiBulan);
 
-        // Hitung hari Izin & Sakit yang disetujui pada bulan berjalan
         $awalBulan = $hariIni->copy()->startOfMonth();
         $akhirBulan = $hariIni->copy()->endOfMonth();
         $pengajuanBulanIni = PengajuanIzin::where('nik', $nim)
@@ -111,6 +110,7 @@ class DashboardController extends Controller
             'karyawan' => $mahasiswa,
             'sesiHariIni' => $sesiHariIni,
             'sesiAktif' => $sesiAktif,
+            'jadwalTerpilih' => $jadwalTerpilih,
             'presensiList' => $presensiList,
             'rekapHadir' => $rekapHadir,
             'rekapTerlambat' => $rekapTerlambat,
@@ -122,31 +122,25 @@ class DashboardController extends Controller
             'persenTepatWaktu' => $persenTepatWaktu,
             'persenIzinSakit' => $persenIzinSakit,
             'batasTerlambat' => substr(Presensi::BATAS_TERLAMBAT, 0, 5),
-            'namaBulan' => Carbon::now()->locale('id')->translatedFormat('F Y'),
+            'namaBulan' => $sekarang->copy()->locale('id')->translatedFormat('F Y'),
         ]);
     }
 
-    /**
-     * Menampilkan halaman profil mahasiswa yang sedang login.
-     */
     public function profil()
     {
         $mahasiswa = Auth::guard('karyawan')->user();
-        $rekap = $this->hitungRekapBulanan($mahasiswa->nik, Carbon::today());
+        $tz = config('app.timezone');
+        $sekarang = Carbon::now($tz);
+        $rekap = $this->hitungRekapBulanan($mahasiswa->nik, Carbon::today($tz));
 
         return view('profil.index', [
             'karyawan' => $mahasiswa,
             'rekapHadir' => $rekap['hadir'],
             'rekapTerlambat' => $rekap['terlambat'],
-            'namaBulan' => Carbon::now()->locale('id')->translatedFormat('F Y'),
+            'namaBulan' => $sekarang->copy()->locale('id')->translatedFormat('F Y'),
         ]);
     }
 
-    /**
-     * Hitung ringkasan hadir dan terlambat dalam bulan berjalan.
-     *
-     * @return array{hadir: int, terlambat: int}
-     */
     private function hitungRekapBulanan(string $nik, Carbon $tanggal): array
     {
         $presensi = Presensi::with('jadwalKuliah')

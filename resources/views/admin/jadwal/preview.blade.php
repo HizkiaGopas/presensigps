@@ -1,16 +1,16 @@
 @extends('layout.admin')
 
-@section('title', 'Pratinjau Import Jadwal PDF')
-@section('heading', 'Pratinjau Import Jadwal PDF')
+@section('title', 'Pratinjau Import Jadwal')
+@section('heading', 'Pratinjau Import Jadwal Kuliah')
 
 @section('content')
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
         <div>
-            <a href="{{ route('admin.jadwal.import') }}" class="small text-decoration-none">&larr; Unggah ulang PDF lain</a>
-            <h2 class="h4 fw-bold mt-2 mb-1">Pratinjau Hasil Pembacaan PDF</h2>
+            <a href="{{ route('admin.jadwal.import') }}" class="small text-decoration-none">&larr; Unggah ulang file lain</a>
+            <h2 class="h4 fw-bold mt-2 mb-1">Pratinjau Hasil Pembacaan {{ $formatSumber ?? 'Jadwal' }}</h2>
             <p class="text-secondary mb-0">
                 Terbaca <strong>{{ $meta['jumlah_terbaca'] }}</strong> sesi mata kuliah reguler dari
-                <strong>{{ $meta['jumlah_halaman'] }}</strong> halaman.
+                <strong>{{ $meta['jumlah_halaman'] }}</strong> {{ ($formatSumber ?? 'PDF') === 'Excel' ? 'sheet' : 'halaman' }}.
                 @if ($meta['minggu_ke'])
                     &middot; <span class="badge text-bg-primary">Minggu ke-{{ $meta['minggu_ke'] }}</span>
                 @endif
@@ -24,7 +24,7 @@
 
     @if (! empty($warnings))
         <div class="alert alert-warning mb-4">
-            <div class="fw-bold mb-1">Catatan Pembacaan PDF:</div>
+            <div class="fw-bold mb-1">Catatan Pembacaan File:</div>
             <ul class="mb-0 small">
                 @foreach ($warnings as $warn)
                     <li>{{ $warn }}</li>
@@ -37,7 +37,7 @@
         <div class="card admin-stat-card">
             <div class="card-body p-5 text-center">
                 <h3 class="h5 fw-bold mb-2">Tidak ada sesi mata kuliah reguler yang terbaca otomatis</h3>
-                <p class="text-secondary mb-4">Pastikan PDF berasal dari template mapping Informatika dengan teks dapat diseleksi (bukan hasil scan gambar).</p>
+                <p class="text-secondary mb-4">Pastikan file Excel (.xlsx/.xls) atau PDF berasal dari template mapping Informatika dengan teks dapat diseleksi (bukan hasil scan gambar).</p>
                 <div class="d-flex justify-content-center gap-2">
                     <a href="{{ route('admin.jadwal.import') }}" class="btn btn-primary">Coba Unggah Ulang</a>
                     <a href="{{ route('admin.jadwal.create') }}" class="btn btn-outline-secondary">Tambah Manual</a>
@@ -84,7 +84,7 @@
                                 <th style="width: 105px;">Selesai</th>
                                 <th style="width: 75px;">Pert.</th>
                                 <th>Mata Kuliah</th>
-                                <th>Dosen Pengampu (PDF)</th>
+                                <th>Dosen Pengampu (Sumber)</th>
                                 <th class="pe-3" style="min-width: 220px;">Hubungkan Akun Dosen</th>
                             </tr>
                         </thead>

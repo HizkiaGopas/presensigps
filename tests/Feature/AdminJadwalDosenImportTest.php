@@ -13,6 +13,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Tests\TestCase;
 
 class AdminJadwalDosenImportTest extends TestCase
@@ -180,5 +182,86 @@ HTML;
         $jadwal5 = JadwalKuliah::where('cohort', 'Cohort-5')->firstOrFail();
         $this->assertNull($jadwal5->kelas);
         $this->assertSame('Sistem Terdistribusi', $jadwal5->mata_kuliah);
+    }
+
+    public function test_admin_can_import_jadwal_from_excel_preview_and_store(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create();
+
+        $dosen = Dosen::create([
+            'nidn_nip' => '0011229900',
+            'nama_lengkap' => 'Dr. Ir. Aulia Khamas',
+            'gelar_atau_jabatan' => 'Penata III/d',
+            'alias_pdf' => 'Aulia Khamas',
+            'password' => 'password123',
+        ]);
+
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->getHeaderFooter()->setOddHeader('Rencana Jadwal Mapping Informatika 2026_2027-1.xlsx #MINGGU KE-9');
+        $sheet->setCellValue('A1', 'Cohort-7 : 10 MK - 19 SKS');
+        $sheet->mergeCells('A1:B1');
+        $sheet->setCellValue('A2', 'KELAS B');
+        $sheet->mergeCells('A2:B2');
+        $sheet->setCellValue('A3', 'Selasa, 01 Desember 2026');
+        $sheet->mergeCells('A3:B3');
+        $sheet->setCellValue('A4', '13.20 - 15.00');
+        $sheet->setCellValue('B4', '9. Dasar - Dasar Pemrograman Teori B - Penata III/d Dr. Ir. Aulia Khamas');
+
+        $tmpXlsx = sys_get_temp_dir().DIRECTORY_SEPARATOR.'feature_jadwal_'.uniqid().'.xlsx';
+        $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+        $writer->save($tmpXlsx);
+
+        try {
+            $excelBytes = file_get_contents($tmpXlsx);
+        } finally {
+            @unlink($tmpXlsx);
+        }
+
+        $excelFile = UploadedFile::fake()->createWithContent('jadwal-minggu-9.xlsx', $excelBytes);
+
+        $previewResponse = $this->actingAs($admin, 'web')
+            ->post(route('admin.jadwal.import.preview'), [
+                'file_jadwal' => $excelFile,
+            ]);
+
+        $previewResponse->assertOk()
+            ->assertSee('Dasar - Dasar Pemrograman Teori B')
+            ->assertSee('Excel');
+
+        $items = $previewResponse->viewData('items');
+        $this->assertCount(1, $items);
+        $this->assertSame([$dosen->id], $items[0]['dosen_ids']);
+
+        $storeResponse = $this->actingAs($admin, 'web')
+            ->post(route('admin.jadwal.import.store'), [
+                'minggu_ke' => 9,
+                'tahun_akademik' => '2026/2027',
+                'sumber_file' => $previewResponse->viewData('sumberFile'),
+                'replace_existing' => '1',
+                'rows' => [
+                    [
+                        'include' => '1',
+                        'tanggal' => $items[0]['tanggal'],
+                        'cohort' => $items[0]['cohort'],
+                        'kelas' => $items[0]['kelas'],
+                        'jam_mulai' => substr($items[0]['jam_mulai'], 0, 5),
+                        'jam_selesai' => substr($items[0]['jam_selesai'], 0, 5),
+                        'pertemuan_ke' => $items[0]['pertemuan_ke'],
+                        'mata_kuliah' => $items[0]['mata_kuliah'],
+                        'dosen_pengampu' => $items[0]['dosen_pengampu'],
+                        'dosen_ids' => $items[0]['dosen_ids'],
+                    ],
+                ],
+            ]);
+
+        $storeResponse->assertRedirect(route('admin.jadwal.index', ['minggu_ke' => 9]))
+            ->assertSessionHas('success');
+
+        $jadwal = JadwalKuliah::where('cohort', 'Cohort-7')->where('kelas', 'B')->firstOrFail();
+        $this->assertSame('Dasar - Dasar Pemrograman Teori B', $jadwal->mata_kuliah);
+        $this->assertTrue($jadwal->dosen()->where('dosen.id', $dosen->id)->exists());
     }
 }

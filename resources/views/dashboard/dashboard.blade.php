@@ -150,12 +150,12 @@
         <div class="ux-card p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h3 class="mb-0 fw-bold" style="font-size: 14px; color: #1e293b;">Aksi Presensi Sesi</h3>
-                @if ($sesiAktif)
+                @if ($sesiAktif && $sesiAktif['bisa_presensi'])
                     <span class="ux-badge ux-badge-disetujui">Sesi Buka</span>
                 @endif
             </div>
 
-            @if ($sesiAktif)
+            @if ($sesiAktif && $sesiAktif['bisa_presensi'])
                 <a href="{{ route('presensi.index', ['jadwal_id' => $sesiAktif['jadwal']->id]) }}"
                    class="ux-action-btn ux-action-btn--primary-in">
                     <div class="d-flex justify-content-between align-items-center">
@@ -170,7 +170,7 @@
                     </div>
                 </a>
             @else
-                <a href="{{ route('presensi.index') }}" class="ux-action-btn ux-action-btn--done">
+                <a href="{{ route('presensi.index', $sesiAktif ? ['jadwal_id' => $sesiAktif['jadwal']->id] : []) }}" class="ux-action-btn ux-action-btn--done">
                     <div class="d-flex justify-content-between align-items-center">
                         <ion-icon name="time-outline" style="font-size: 24px; color: #475569;"></ion-icon>
                         <span class="ux-badge ux-badge-menunggu">Lihat Status</span>
