@@ -146,7 +146,7 @@
                                         @if ($p->foto_in)
                                             <a href="{{ route('files.absensi', $p) }}" target="_blank" rel="noopener noreferrer">
                                                 <img src="{{ route('files.absensi', $p) }}" alt="Foto {{ $mhs->nama_lengkap }}"
-                                                     width="48" height="48" class="rounded object-fit-cover border">
+                                                     width="48" height="48" class="rounded object-fit-cover border" style="object-fit: cover;">
                                             </a>
                                         @endif
                                         @if ($p->lokasi_in)

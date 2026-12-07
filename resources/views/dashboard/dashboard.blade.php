@@ -198,42 +198,34 @@
                 </a>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 ux-grid-2-fixed ux-rekap-4col">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 ux-grid-2-fixed ux-rekap-4col">
                 <div class="ux-rekap-card">
                     <div class="ux-rekap-icon" style="background: #dbeafe; color: #1d4ed8;">
                         <ion-icon name="checkmark-circle-outline"></ion-icon>
                     </div>
-                    <div>
-                        <div class="text-muted" style="font-size: 11px; font-weight: 600;">Hadir</div>
-                        <div class="fw-bold" style="font-size: 15px; color: #0f172a;">{{ $rekapHadir }} Sesi</div>
-                    </div>
+                    <div class="ux-rekap-value">{{ $rekapHadir }} Sesi</div>
+                    <div class="ux-rekap-label">Hadir</div>
                 </div>
                 <div class="ux-rekap-card">
                     <div class="ux-rekap-icon" style="background: #fee2e2; color: #b91c1c;">
                         <ion-icon name="alarm-outline"></ion-icon>
                     </div>
-                    <div>
-                        <div class="text-muted" style="font-size: 11px; font-weight: 600;">Terlambat</div>
-                        <div class="fw-bold" style="font-size: 15px; color: #0f172a;">{{ $rekapTerlambat }} Sesi</div>
-                    </div>
+                    <div class="ux-rekap-value">{{ $rekapTerlambat }} Sesi</div>
+                    <div class="ux-rekap-label">Terlambat</div>
                 </div>
                 <div class="ux-rekap-card">
                     <div class="ux-rekap-icon" style="background: #fef3c7; color: #b45309;">
                         <ion-icon name="document-text-outline"></ion-icon>
                     </div>
-                    <div>
-                        <div class="text-muted" style="font-size: 11px; font-weight: 600;">Izin</div>
-                        <div class="fw-bold" style="font-size: 15px; color: #0f172a;">{{ $rekapIzin }} Hari</div>
-                    </div>
+                    <div class="ux-rekap-value">{{ $rekapIzin }} Hari</div>
+                    <div class="ux-rekap-label">Izin</div>
                 </div>
                 <div class="ux-rekap-card">
                     <div class="ux-rekap-icon" style="background: #ffe4e6; color: #be123c;">
                         <ion-icon name="medkit-outline"></ion-icon>
                     </div>
-                    <div>
-                        <div class="text-muted" style="font-size: 11px; font-weight: 600;">Sakit</div>
-                        <div class="fw-bold" style="font-size: 15px; color: #0f172a;">{{ $rekapSakit }} Hari</div>
-                    </div>
+                    <div class="ux-rekap-value">{{ $rekapSakit }} Hari</div>
+                    <div class="ux-rekap-label">Sakit</div>
                 </div>
             </div>
         </div>

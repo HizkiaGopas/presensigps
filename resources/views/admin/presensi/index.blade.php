@@ -150,7 +150,7 @@
                                         @if ($p->foto_in)
                                             <a href="{{ route('files.absensi', $p) }}" target="_blank" rel="noopener noreferrer" class="d-inline-block mt-2">
                                                 <img src="{{ route('files.absensi', $p) }}" alt="Foto selfie {{ $mhs->nama_lengkap }}"
-                                                     width="68" height="68" loading="lazy" class="rounded object-fit-cover border">
+                                                     width="68" height="68" loading="lazy" class="rounded object-fit-cover border" style="object-fit: cover;">
                                             </a>
                                         @endif
                                     @else
@@ -207,7 +207,7 @@
                                         @if ($mhs->foto_in && $mhs->presensi_id)
                                             <a href="{{ route('files.absensi', ['presensi' => $mhs->presensi_id]) }}" target="_blank" rel="noopener noreferrer" class="d-inline-block mt-2">
                                                 <img src="{{ route('files.absensi', ['presensi' => $mhs->presensi_id]) }}" alt="Foto selfie {{ $mhs->nama_lengkap }}"
-                                                     width="72" height="72" loading="lazy" class="rounded object-fit-cover border">
+                                                     width="72" height="72" loading="lazy" class="rounded object-fit-cover border" style="object-fit: cover;">
                                             </a>
                                         @endif
                                     @else

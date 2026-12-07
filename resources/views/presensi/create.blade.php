@@ -185,10 +185,13 @@
                 </div>
 
                 <div class="p-4 text-center flex-1 flex flex-col justify-content-center">
-                    <div id="camera-preview" class="ux-camera-frame position-relative"></div>
+                    <div id="camera-preview" class="ux-camera-frame position-relative">
+                        <video id="selfie-video" playsinline autoplay muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+                    </div>
+                    <canvas id="selfie-canvas" class="d-none"></canvas>
                     <div id="foto-hasil" class="d-none">
                         <div class="ux-camera-frame" style="border: 2px solid #16a34a;">
-                            <img id="foto-preview-img" src="" alt="Preview selfie">
+                            <img id="foto-preview-img" src="" alt="Preview selfie" style="width: 100%; height: 100%; object-fit: cover;">
                         </div>
                         <p class="text-success small mt-2 mb-0 fw-semibold" style="font-size: 12px;">
                             <ion-icon name="checkmark-circle-outline" style="vertical-align: -2px;"></ion-icon>
@@ -403,7 +406,6 @@
 @push('scripts')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/webcamjs/1.0.26/webcam.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 
 <script>
@@ -419,6 +421,7 @@
     let latUserAktif     = null;
     let lngUserAktif     = null;
     let qrSudahValid     = false;
+    let streamSelfie     = null;
     let streamQr         = null;
     let animasiQr        = null;
     let pemindaiQrAktif  = false;
@@ -436,32 +439,99 @@
     updateJam();
 
     @if ($jadwalTerpilih && !$sudahPresensiSesi && $bisaPresensiWaktu)
-    Webcam.set({
-        width: 360,
-        height: 270,
-        image_format: 'jpeg',
-        jpeg_quality: 85,
-        force_flash: false,
-        flip_horiz: true,
-    });
-    Webcam.attach('#camera-preview');
+    function hentikanKameraSelfie() {
+        if (streamSelfie) {
+            streamSelfie.getTracks().forEach(function (track) { track.stop(); });
+            streamSelfie = null;
+        }
+        const video = document.getElementById('selfie-video');
+        if (video) {
+            video.srcObject = null;
+        }
+    }
+
+    function mulaiKameraSelfie() {
+        if (fotoSudahDiambil || pemindaiQrAktif) return;
+        const video = document.getElementById('selfie-video');
+        if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+
+        hentikanKameraSelfie();
+
+        navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: 'user',
+                width: { ideal: 720 },
+                height: { ideal: 960 },
+            },
+            audio: false,
+        }).then(function (stream) {
+            if (pemindaiQrAktif || fotoSudahDiambil) {
+                stream.getTracks().forEach(function (track) { track.stop(); });
+                return;
+            }
+            streamSelfie = stream;
+            video.srcObject = stream;
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(function () {});
+            }
+        }).catch(function () {
+            const ketKamera = document.getElementById('keterangan-kamera');
+            if (ketKamera) {
+                ketKamera.textContent = 'Kamera selfie tidak dapat diakses. Izinkan akses kamera di browser Anda.';
+                ketKamera.className = 'text-danger mt-2 mb-0';
+            }
+        });
+    }
+
+    mulaiKameraSelfie();
 
     document.getElementById('btn-ambil-foto').addEventListener('click', function () {
-        Webcam.snap(function (data_uri) {
-            document.getElementById('input-foto').value = data_uri;
-            document.getElementById('foto-preview-img').src = data_uri;
-            document.getElementById('foto-hasil').classList.remove('d-none');
-            document.getElementById('camera-preview').style.display = 'none';
-            document.getElementById('btn-ambil-foto').classList.add('d-none');
-            document.getElementById('btn-ulangi-foto').classList.remove('d-none');
+        const video = document.getElementById('selfie-video');
+        const canvas = document.getElementById('selfie-canvas');
+        if (!video || !canvas || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
+            return;
+        }
 
-            const badgeFoto = document.getElementById('badge-status-foto');
-            badgeFoto.textContent = 'Sudah Diambil';
-            badgeFoto.className = 'ux-badge ux-badge-disetujui';
-            Webcam.freeze();
-            fotoSudahDiambil = true;
-            sinkronkanStatusUI();
-        });
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const maxSisi = 960;
+        let cw = vw;
+        let ch = vh;
+
+        if (vw >= vh && vw > maxSisi) {
+            cw = maxSisi;
+            ch = Math.round((vh * maxSisi) / vw);
+        } else if (vh > vw && vh > maxSisi) {
+            ch = maxSisi;
+            cw = Math.round((vw * maxSisi) / vh);
+        }
+
+        canvas.width = cw;
+        canvas.height = ch;
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.translate(cw, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, 0, 0, cw, ch);
+        ctx.restore();
+
+        const dataUri = canvas.toDataURL('image/jpeg', 0.85);
+
+        document.getElementById('input-foto').value = dataUri;
+        document.getElementById('foto-preview-img').src = dataUri;
+        document.getElementById('foto-hasil').classList.remove('d-none');
+        document.getElementById('camera-preview').style.display = 'none';
+        document.getElementById('btn-ambil-foto').classList.add('d-none');
+        document.getElementById('btn-ulangi-foto').classList.remove('d-none');
+
+        const badgeFoto = document.getElementById('badge-status-foto');
+        badgeFoto.textContent = 'Sudah Diambil';
+        badgeFoto.className = 'ux-badge ux-badge-disetujui';
+        hentikanKameraSelfie();
+        fotoSudahDiambil = true;
+        sinkronkanStatusUI();
     });
 
     document.getElementById('btn-ulangi-foto').addEventListener('click', function () {
@@ -474,8 +544,8 @@
         const badgeFoto = document.getElementById('badge-status-foto');
         badgeFoto.textContent = 'Belum Diambil';
         badgeFoto.className = 'ux-badge ux-badge-menunggu';
-        Webcam.unfreeze();
         fotoSudahDiambil = false;
+        mulaiKameraSelfie();
         sinkronkanStatusUI();
     });
 
@@ -586,8 +656,8 @@
             if (btnUlangi) btnUlangi.classList.add('d-none');
         }
 
-        if (typeof Webcam !== 'undefined') {
-            Webcam.attach('#camera-preview');
+        if (!fotoSudahDiambil) {
+            mulaiKameraSelfie();
         }
     }
 
@@ -607,6 +677,7 @@
 
     window.addEventListener('pagehide', function () {
         hentikanStreamQr();
+        hentikanKameraSelfie();
     });
 
     function pindaiBingkaiQr() {
@@ -658,7 +729,7 @@
         if (btnAmbilFoto) btnAmbilFoto.classList.add('d-none');
         if (btnUlangiFoto) btnUlangiFoto.classList.add('d-none');
 
-        Webcam.reset();
+        hentikanKameraSelfie();
 
         panelQr.classList.remove('d-none');
         if (btnPindai) btnPindai.classList.add('d-none');
@@ -943,6 +1014,7 @@
             return false;
         }
         hentikanStreamQr();
+        hentikanKameraSelfie();
         const btnSubmit = document.getElementById('btn-submit');
         btnSubmit.disabled  = true;
         btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...';

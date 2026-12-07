@@ -2,10 +2,8 @@
     $sidebarUser = Auth::guard('karyawan')->user();
 @endphp
 
-<!-- Desktop Fixed Left Sidebar (>= 768px) -->
-<aside class="ux-sidebar hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 w-64 bg-blue-900 text-white z-40 shadow-xl"
+<aside class="ux-sidebar text-white z-40 shadow-xl"
        aria-label="Navigasi Sidebar">
-    {{-- Brand / Nama Aplikasi --}}
     <div class="ux-sidebar-brand">
         <div class="d-flex align-items-center gap-2">
             <div class="d-flex align-items-center justify-content-center"

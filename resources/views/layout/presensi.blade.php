@@ -19,37 +19,30 @@
     <link rel="stylesheet" href="{{asset('assets/css/mobile-ux.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="manifest" href="{{asset('assets/manifest.json') }}">
-    {{-- CSS tambahan dari child views (misal: Leaflet.js) --}}
+    {{-- CSS tambahan dari child views --}}
     @stack('styles')
 </head>
 
 <body class="bg-slate-100">
 
-    <!-- Responsive App Shell: Sidebar (Desktop) + Bottom Bar (Mobile) -->
-    <div class="ux-app-shell w-full min-h-screen bg-slate-100 flex flex-col md:flex-row">
+    <div class="ux-app-shell w-full min-h-screen bg-slate-100 flex flex-col">
         @include('layout.sidebar')
 
-        <div class="ux-main-column flex-1 flex flex-col min-w-0 md:pl-64">
-            <div class="ux-mobile-header md:hidden">
-                @yield('header')
-            </div>
+        <div class="ux-main-column flex-1 flex flex-col min-w-0">
+            <div class="ux-mobile-header">@yield('header')</div>
 
-            <!-- App Capsule -->
-            <main id="appCapsule" class="flex-1 w-full p-6 lg:p-8 max-w-6xl mx-auto pb-24 md:pb-8">
+            <main id="appCapsule" class="ux-main-capsule flex-1 w-full mx-auto">
                 @yield('content')
             </main>
-            <!-- * App Capsule -->
 
             @if (!request()->routeIs('presensi.index') && !View::hasSection('hide_bottom_nav'))
                 @include('layout.bottomNav')
             @endif
         </div>
     </div>
-    <!-- * Responsive App Shell -->
 
     @include('layout.script')
 
-    {{-- Script tambahan dari child views (misal: Webcam.js, Leaflet.js) --}}
     @stack('scripts')
 
 </body>
