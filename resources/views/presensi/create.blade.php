@@ -261,6 +261,67 @@
             </div>
         </div>
 
+        <div class="ux-card overflow-hidden mb-4">
+            <div class="px-4 py-3 d-flex align-items-center justify-content-between"
+                 style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                <div class="d-flex align-items-center gap-2">
+                    <ion-icon name="qr-code-outline" style="font-size: 18px; color: #1d4ed8;"></ion-icon>
+                    <strong style="font-size: 14px; color: #0f172a;">3. Verifikasi QR Presensi</strong>
+                </div>
+                <span id="badge-status-qr" class="ux-badge ux-badge-menunggu">Belum</span>
+            </div>
+
+            <div class="p-4">
+                @if ($wajibQr)
+                    <p class="text-muted mb-3" style="font-size: 13px; line-height: 1.5;">
+                        Pindai QR yang ditampilkan dosen di kelas, atau masukkan kode 6 digit yang tertera.
+                        Kode berubah setiap 30 detik.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button id="btn-pindai-qr" type="button" class="btn btn-primary ux-btn-touch" style="font-size: 13px;">
+                            <ion-icon name="scan-outline"></ion-icon> Pindai QR Kamera
+                        </button>
+                        <button id="btn-tutup-pindai" type="button" class="btn btn-outline-secondary ux-btn-touch d-none" style="font-size: 13px;">
+                            <ion-icon name="close-outline"></ion-icon> Tutup Kamera
+                        </button>
+                    </div>
+
+                    <div id="qr-panel-pindai" class="d-none mt-3">
+                        <div class="mx-auto overflow-hidden rounded-3 bg-dark" style="max-width: 340px;">
+                            <video id="qr-video" playsinline muted autoplay class="w-100 d-block"
+                                   style="aspect-ratio: 4 / 3; object-fit: cover;"></video>
+                        </div>
+                        <canvas id="qr-canvas" class="d-none"></canvas>
+                        <p id="qr-status-pindai" class="text-muted text-center mt-2 mb-0" style="font-size: 12px;">
+                            Arahkan kamera ke QR Code pada layar dosen.
+                        </p>
+                    </div>
+
+                    <div class="mt-3">
+                        <label for="input-kode-qr" class="form-label fw-semibold mb-1"
+                               style="font-size: 13px; color: #334155;">
+                            Input Manual Kode 6 Digit
+                        </label>
+                        <input id="input-kode-qr" type="text" inputmode="numeric" pattern="[0-9]*"
+                               maxlength="6" autocomplete="one-time-code" class="form-control"
+                               placeholder="Contoh: 123456"
+                               style="font-size: 20px; letter-spacing: .3rem; font-variant-numeric: tabular-nums; text-align: center; font-weight: 700;">
+                    </div>
+
+                    <div id="qr-terverifikasi" class="alert alert-success d-none mt-3 mb-0 py-2 px-3"
+                         role="alert" style="border-radius: 12px; font-size: 13px;">
+                        <ion-icon name="checkmark-circle-outline" style="vertical-align: -2px;"></ion-icon>
+                        Token QR siap: <strong id="qr-terverifikasi-token">-</strong>
+                    </div>
+                @else
+                    <p class="text-muted mb-0" style="font-size: 13px;">
+                        Verifikasi QR sedang tidak diwajibkan. Presensi cukup menggunakan GPS dan foto selfie.
+                    </p>
+                @endif
+            </div>
+        </div>
+
         {{-- Checklist & Submit --}}
         <div class="ux-card p-4">
             <div class="d-flex align-items-center gap-3 pb-3 mb-3" style="border-bottom: 1px solid #f1f5f9;">
@@ -283,12 +344,13 @@
                 <input type="hidden" name="latitude"  id="input-latitude"  value="">
                 <input type="hidden" name="longitude" id="input-longitude" value="">
                 <input type="hidden" name="jarak"     id="input-jarak"     value="">
+                <input type="hidden" name="qr_token"  id="input-qr-token"  value="">
 
                 <div class="ux-checklist" aria-live="polite">
                     <div class="small fw-bold mb-2" style="font-size: 12px; color: #334155;">
                         Kelengkapan Syarat Presensi
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 ux-grid ux-grid-md-2">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 ux-grid">
                         <div class="ux-checklist-item" style="border-top: 0; margin-top: 0; padding-top: 5px;">
                             <div class="d-flex align-items-center gap-2">
                                 <span id="check-radius-badge" class="ux-check-badge is-fail">&times;</span>
@@ -305,6 +367,19 @@
                             </div>
                             <small id="check-foto-detail" class="text-muted fw-semibold" style="font-size: 11px;">
                                 Belum diambil
+                            </small>
+                        </div>
+                        <div class="ux-checklist-item" style="border-top: 0; margin-top: 0; padding-top: 5px;">
+                            <div class="d-flex align-items-center gap-2">
+                                <span id="check-qr-badge" class="ux-check-badge is-fail">&times;</span>
+                                <span style="color: #1e293b;">Token QR presensi</span>
+                            </div>
+                            <small id="check-qr-detail" class="text-muted fw-semibold" style="font-size: 11px;">
+                                @if ($wajibQr)
+                                    Belum diisi
+                                @else
+                                    Tidak diwajibkan
+                                @endif
                             </small>
                         </div>
                     </div>
@@ -329,11 +404,13 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/webcamjs/1.0.26/webcam.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 
 <script>
     const LAT_KAMPUS  = {{ $latKantor }};
     const LNG_KAMPUS  = {{ $lngKantor }};
     const RADIUS_MAKS = {{ $radiusMaks }};
+    const WAJIB_QR    = {{ $wajibQr ? 'true' : 'false' }};
 
     let fotoSudahDiambil = false;
     let gpsSudahDapat    = false;
@@ -341,6 +418,10 @@
     let jarakKeMeter     = null;
     let latUserAktif     = null;
     let lngUserAktif     = null;
+    let qrSudahValid     = false;
+    let streamQr         = null;
+    let animasiQr        = null;
+    let pemindaiQrAktif  = false;
 
     function updateJam() {
         const now = new Date();
@@ -397,6 +478,232 @@
         fotoSudahDiambil = false;
         sinkronkanStatusUI();
     });
+
+    function perbaruiTampilanQr() {
+        const badgeQr     = document.getElementById('badge-status-qr');
+        const infoQr      = document.getElementById('qr-terverifikasi');
+        const tokenQr     = document.getElementById('qr-terverifikasi-token');
+        const inputQr     = document.getElementById('input-qr-token');
+        const checkQrBadge  = document.getElementById('check-qr-badge');
+        const checkQrDetail = document.getElementById('check-qr-detail');
+
+        if (!WAJIB_QR) {
+            if (badgeQr) {
+                badgeQr.textContent = 'Opsional';
+                badgeQr.className = 'ux-badge ux-badge-cuti';
+            }
+            if (checkQrBadge && checkQrDetail) {
+                checkQrBadge.innerHTML = '&#10003;';
+                checkQrBadge.className = 'ux-check-badge is-ok';
+                checkQrDetail.textContent = 'Tidak diwajibkan';
+                checkQrDetail.className = 'text-muted fw-semibold';
+            }
+            return;
+        }
+
+        if (qrSudahValid) {
+            if (badgeQr) {
+                badgeQr.textContent = 'Siap';
+                badgeQr.className = 'ux-badge ux-badge-disetujui';
+            }
+            if (infoQr) {
+                infoQr.classList.remove('d-none');
+            }
+            if (tokenQr && inputQr) {
+                tokenQr.textContent = inputQr.value;
+            }
+            if (checkQrBadge && checkQrDetail) {
+                checkQrBadge.innerHTML = '&#10003;';
+                checkQrBadge.className = 'ux-check-badge is-ok';
+                checkQrDetail.textContent = 'Token QR siap';
+                checkQrDetail.className = 'text-success fw-semibold';
+            }
+        } else {
+            if (badgeQr) {
+                badgeQr.textContent = 'Belum';
+                badgeQr.className = 'ux-badge ux-badge-menunggu';
+            }
+            if (infoQr) {
+                infoQr.classList.add('d-none');
+            }
+            if (checkQrBadge && checkQrDetail) {
+                checkQrBadge.innerHTML = '&times;';
+                checkQrBadge.className = 'ux-check-badge is-fail';
+                checkQrDetail.textContent = 'Belum diisi';
+                checkQrDetail.className = 'text-muted fw-semibold';
+            }
+        }
+    }
+
+    function tandaiQrValid(token) {
+        const inputQr = document.getElementById('input-qr-token');
+        if (!inputQr) return;
+        inputQr.value = token;
+        qrSudahValid = true;
+        perbaruiTampilanQr();
+        sinkronkanStatusUI();
+    }
+
+    function kosongkanQr() {
+        const inputQr = document.getElementById('input-qr-token');
+        if (inputQr) inputQr.value = '';
+        qrSudahValid = false;
+        perbaruiTampilanQr();
+        sinkronkanStatusUI();
+    }
+
+    function hentikanStreamQr() {
+        pemindaiQrAktif = false;
+
+        if (animasiQr) {
+            cancelAnimationFrame(animasiQr);
+            animasiQr = null;
+        }
+
+        if (streamQr) {
+            streamQr.getTracks().forEach(function (track) { track.stop(); });
+            streamQr = null;
+        }
+
+        const video = document.getElementById('qr-video');
+        if (video) video.srcObject = null;
+    }
+
+    function pulihkanKameraSelfie() {
+        const preview = document.getElementById('camera-preview');
+        if (!preview) return;
+
+        const btnAmbil = document.getElementById('btn-ambil-foto');
+        const btnUlangi = document.getElementById('btn-ulangi-foto');
+
+        preview.style.display = fotoSudahDiambil ? 'none' : 'block';
+
+        if (fotoSudahDiambil) {
+            if (btnAmbil) btnAmbil.classList.add('d-none');
+            if (btnUlangi) btnUlangi.classList.remove('d-none');
+        } else {
+            if (btnAmbil) btnAmbil.classList.remove('d-none');
+            if (btnUlangi) btnUlangi.classList.add('d-none');
+        }
+
+        Webcam.attach('#camera-preview');
+    }
+
+    function tutupPemindaiQr() {
+        hentikanStreamQr();
+
+        const panelQr = document.getElementById('qr-panel-pindai');
+        const btnPindai = document.getElementById('btn-pindai-qr');
+        const btnTutup = document.getElementById('btn-tutup-pindai');
+
+        if (panelQr) panelQr.classList.add('d-none');
+        if (btnPindai) btnPindai.classList.remove('d-none');
+        if (btnTutup) btnTutup.classList.add('d-none');
+
+        pulihkanKameraSelfie();
+    }
+
+    function pindaiBingkaiQr() {
+        if (!pemindaiQrAktif) return;
+
+        const video = document.getElementById('qr-video');
+        const canvas = document.getElementById('qr-canvas');
+
+        if (video && canvas && video.readyState === video.HAVE_ENOUGH_DATA && typeof jsQR === 'function') {
+            const konteks = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            konteks.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const piksel = konteks.getImageData(0, 0, canvas.width, canvas.height);
+            const hasil = jsQR(piksel.data, piksel.width, piksel.height, { inversionAttempts: 'dontInvert' });
+
+            if (hasil && hasil.data) {
+                const token = hasil.data.trim();
+                const statusPindai = document.getElementById('qr-status-pindai');
+                if (statusPindai) {
+                    statusPindai.textContent = 'QR berhasil dipindai.';
+                }
+                tandaiQrValid(token);
+                tutupPemindaiQr();
+                return;
+            }
+        }
+
+        animasiQr = requestAnimationFrame(pindaiBingkaiQr);
+    }
+
+    function bukaPemindaiQr() {
+        if (!WAJIB_QR || pemindaiQrAktif) return;
+
+        const panelQr = document.getElementById('qr-panel-pindai');
+        const btnPindai = document.getElementById('btn-pindai-qr');
+        const btnTutup = document.getElementById('btn-tutup-pindai');
+        const statusPindai = document.getElementById('qr-status-pindai');
+        const video = document.getElementById('qr-video');
+
+        if (!panelQr || !video) return;
+
+        const previewSelfie = document.getElementById('camera-preview');
+        const btnAmbilFoto = document.getElementById('btn-ambil-foto');
+        const btnUlangiFoto = document.getElementById('btn-ulangi-foto');
+
+        if (previewSelfie) previewSelfie.style.display = 'none';
+        if (btnAmbilFoto) btnAmbilFoto.classList.add('d-none');
+        if (btnUlangiFoto) btnUlangiFoto.classList.add('d-none');
+
+        Webcam.reset();
+
+        panelQr.classList.remove('d-none');
+        if (btnPindai) btnPindai.classList.add('d-none');
+        if (btnTutup) btnTutup.classList.remove('d-none');
+        if (statusPindai) statusPindai.textContent = 'Menyiapkan kamera...';
+
+        navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false,
+        }).then(function (stream) {
+            streamQr = stream;
+            pemindaiQrAktif = true;
+            video.srcObject = stream;
+            const mainkan = video.play();
+            if (mainkan && typeof mainkan.catch === 'function') {
+                mainkan.catch(function () {});
+            }
+            if (statusPindai) statusPindai.textContent = 'Arahkan kamera ke QR Code pada layar dosen.';
+            animasiQr = requestAnimationFrame(pindaiBingkaiQr);
+        }).catch(function () {
+            hentikanStreamQr();
+            if (statusPindai) statusPindai.textContent = 'Kamera tidak dapat diakses. Izinkan akses kamera lalu coba lagi.';
+            pulihkanKameraSelfie();
+        });
+    }
+
+    const tombolPindai = document.getElementById('btn-pindai-qr');
+    const tombolTutupPindai = document.getElementById('btn-tutup-pindai');
+    const inputKodeQr = document.getElementById('input-kode-qr');
+
+    if (tombolPindai) {
+        tombolPindai.addEventListener('click', bukaPemindaiQr);
+    }
+
+    if (tombolTutupPindai) {
+        tombolTutupPindai.addEventListener('click', tutupPemindaiQr);
+    }
+
+    if (inputKodeQr) {
+        inputKodeQr.addEventListener('input', function () {
+            const angka = this.value.replace(/\D/g, '').slice(0, 6);
+            this.value = angka;
+            if (angka.length === 6) {
+                tandaiQrValid(angka);
+            } else {
+                kosongkanQr();
+            }
+        });
+    }
+
+    perbaruiTampilanQr();
 
     let mapLeaflet      = null;
     let markerMahasiswa = null;
@@ -586,7 +893,7 @@
             ketKamera.className = 'text-muted mt-2 mb-0';
         }
 
-        const siapSubmit = fotoSudahDiambil && dalamRadius;
+        const siapSubmit = fotoSudahDiambil && dalamRadius && (!WAJIB_QR || qrSudahValid);
         btnSubmit.disabled = !siapSubmit;
 
         if (gpsError) {
@@ -600,6 +907,9 @@
         } else if (!dalamRadius) {
             keteranganBtn.textContent = 'Anda berada di luar radius kampus. Silakan mendekat ke area kampus terlebih dahulu.';
             keteranganBtn.className = 'text-center text-danger mt-2 mb-0 fw-semibold';
+        } else if (WAJIB_QR && !qrSudahValid) {
+            keteranganBtn.textContent = 'Pindai QR dari dosen atau masukkan kode 6 digit untuk mengaktifkan tombol presensi.';
+            keteranganBtn.className = 'text-center text-primary mt-2 mb-0 fw-semibold';
         } else if (!fotoSudahDiambil) {
             keteranganBtn.textContent = 'Lokasi Anda valid. Silakan ambil foto selfie untuk mengaktifkan tombol presensi.';
             keteranganBtn.className = 'text-center text-primary mt-2 mb-0 fw-semibold';
@@ -615,11 +925,18 @@
         const foto      = document.getElementById('input-foto').value;
         const latitude  = document.getElementById('input-latitude').value;
         const longitude = document.getElementById('input-longitude').value;
+        const tokenQr   = document.getElementById('input-qr-token').value;
         if (!foto || !latitude || !longitude) {
             e.preventDefault();
             alert('Pastikan foto selfie sudah diambil dan GPS sudah aktif.');
             return false;
         }
+        if (WAJIB_QR && !tokenQr) {
+            e.preventDefault();
+            alert('Pindai QR dari dosen atau masukkan kode 6 digit terlebih dahulu.');
+            return false;
+        }
+        hentikanStreamQr();
         const btnSubmit = document.getElementById('btn-submit');
         btnSubmit.disabled  = true;
         btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...';

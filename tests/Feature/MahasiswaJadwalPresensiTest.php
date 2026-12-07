@@ -40,6 +40,7 @@ class MahasiswaJadwalPresensiTest extends TestCase
             'lat_kantor' => -6.200000,
             'lng_kantor' => 106.816666,
             'radius_maks' => 150,
+            'wajib_qr' => false,
         ]);
     }
 

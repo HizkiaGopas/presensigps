@@ -12,12 +12,14 @@ class PengaturanKantor extends Model
         'lat_kantor',
         'lng_kantor',
         'radius_maks',
+        'wajib_qr',
     ];
 
     protected $casts = [
         'lat_kantor' => 'float',
         'lng_kantor' => 'float',
         'radius_maks' => 'integer',
+        'wajib_qr' => 'boolean',
     ];
 
     // =============================================

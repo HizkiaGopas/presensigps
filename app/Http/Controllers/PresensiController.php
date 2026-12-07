@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JadwalKuliah;
 use App\Models\PengaturanKantor;
 use App\Models\Presensi;
+use App\Services\QrSesiService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,6 +32,11 @@ class PresensiController extends Controller
         }
 
         return null;
+    }
+
+    private function wajibQrAktif(): bool
+    {
+        return (bool) (PengaturanKantor::ambil()?->wajib_qr ?? true);
     }
 
     public function index(Request $request)
@@ -90,10 +96,11 @@ class PresensiController extends Controller
             'lngKantor' => $konfig['lng'] ?? self::LNG_KANTOR,
             'radiusMaks' => $konfig['radius'] ?? self::RADIUS_MAKS,
             'konfigBelumDiatur' => $konfig === null,
+            'wajibQr' => $this->wajibQrAktif(),
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, QrSesiService $qrSesiService)
     {
         $request->validate([
             'jadwal_kuliah_id' => ['required', 'integer', 'exists:jadwal_kuliah,id'],
@@ -101,6 +108,7 @@ class PresensiController extends Controller
             'latitude' => ['required', 'numeric'],
             'longitude' => ['required', 'numeric'],
             'jarak' => ['required', 'numeric'],
+            'qr_token' => ['nullable', 'string', 'max:128'],
         ], [
             'jadwal_kuliah_id.required' => 'Pilih sesi mata kuliah yang aktif untuk melakukan presensi.',
         ]);
@@ -124,6 +132,13 @@ class PresensiController extends Controller
             return back()->with(
                 'error',
                 "Presensi sesi {$jadwal->mata_kuliah} hanya dibuka pukul {$buka} – {$tutup} WIB pada tanggal {$jadwal->tanggal->format('d/m/Y')}."
+            );
+        }
+
+        if ($this->wajibQrAktif() && ! $qrSesiService->validasi($jadwal, $request->input('qr_token'))) {
+            return back()->with(
+                'error',
+                'Kode QR presensi tidak valid atau sudah kedaluwarsa. Pindai ulang QR dari dosen atau masukkan kode 6 digit terbaru.'
             );
         }
 

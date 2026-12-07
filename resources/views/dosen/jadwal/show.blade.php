@@ -30,6 +30,50 @@
         </div>
     </div>
 
+    <section class="card dosen-stat-card mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <h3 class="h6 fw-bold mb-1">QR Presensi Kelas</h3>
+                    <p class="text-secondary small mb-0">
+                        Tampilkan QR dinamis di layar kelas. Token berlaku 30 detik dan diperbarui otomatis.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    id="btn-qr-presensi"
+                    class="btn btn-success"
+                    data-url="{{ route('dosen.jadwal.qr-token', $jadwal) }}"
+                >
+                    Tampilkan QR Presensi Kelas
+                </button>
+            </div>
+
+            <div id="panel-qr-presensi" class="d-none mt-4">
+                <div class="row g-4 align-items-center">
+                    <div class="col-12 col-md-auto text-center">
+                        <div id="qr-presensi-gambar" class="d-inline-block bg-white border rounded-3 p-3"></div>
+                    </div>
+                    <div class="col-12 col-md">
+                        <div class="small text-uppercase text-secondary fw-semibold">Kode Manual 6 Digit</div>
+                        <div
+                            id="qr-presensi-kode"
+                            class="fw-bold"
+                            style="font-size: 56px; line-height: 1.1; letter-spacing: .35rem; color: #0f766e; font-variant-numeric: tabular-nums;"
+                        >------</div>
+                        <div class="small text-secondary mt-2">
+                            Berlaku <span id="qr-presensi-hitung" class="fw-semibold">--</span> detik lagi.
+                            QR diperbarui otomatis setiap 25 detik.
+                        </div>
+                        <div id="qr-presensi-status" class="small mt-2 text-secondary">
+                            QR belum dimuat.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
             <section class="dosen-stat-card card">
@@ -140,3 +184,100 @@
         </div>
     </section>
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+    (function () {
+        const tombol = document.getElementById('btn-qr-presensi');
+        const panel = document.getElementById('panel-qr-presensi');
+        const gambar = document.getElementById('qr-presensi-gambar');
+        const kode = document.getElementById('qr-presensi-kode');
+        const hitung = document.getElementById('qr-presensi-hitung');
+        const status = document.getElementById('qr-presensi-status');
+
+        let intervalMuat = null;
+        let intervalHitung = null;
+        let sisaDetik = 0;
+        let terbuka = false;
+
+        function tampilkanQr(payload) {
+            const qr = qrcode(0, 'M');
+            qr.addData(payload);
+            qr.make();
+            gambar.innerHTML = qr.createImgTag(6, 8);
+            const img = gambar.querySelector('img');
+            if (img) {
+                img.alt = 'QR Presensi Kelas';
+                img.style.width = '220px';
+                img.style.height = '220px';
+                img.style.display = 'block';
+            }
+        }
+
+        function perbaruiHitung() {
+            sisaDetik = Math.max(0, sisaDetik - 1);
+            hitung.textContent = sisaDetik;
+        }
+
+        async function muatToken() {
+            status.textContent = 'Memuat token QR...';
+            status.className = 'small mt-2 text-secondary';
+
+            try {
+                const respons = await fetch(tombol.dataset.url, {
+                    headers: { 'Accept': 'application/json' },
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                });
+
+                if (!respons.ok) {
+                    throw new Error('Gagal memuat token');
+                }
+
+                const data = await respons.json();
+                tampilkanQr(data.qr_payload);
+                kode.textContent = data.kode_6_digit;
+                sisaDetik = Number(data.detik_tersisa) || 0;
+                hitung.textContent = sisaDetik;
+                status.textContent = 'Token aktif. Minta mahasiswa memindai QR atau memasukkan kode 6 digit.';
+                status.className = 'small mt-2 text-success fw-semibold';
+            } catch (error) {
+                status.textContent = 'Gagal memuat token QR. Periksa koneksi lalu coba lagi.';
+                status.className = 'small mt-2 text-danger fw-semibold';
+            }
+        }
+
+        function bukaPanel() {
+            terbuka = true;
+            panel.classList.remove('d-none');
+            tombol.classList.remove('btn-success');
+            tombol.classList.add('btn-outline-secondary');
+            tombol.textContent = 'Sembunyikan QR Presensi Kelas';
+            muatToken();
+            intervalMuat = window.setInterval(muatToken, 25000);
+            intervalHitung = window.setInterval(perbaruiHitung, 1000);
+        }
+
+        function tutupPanel() {
+            terbuka = false;
+            panel.classList.add('d-none');
+            tombol.classList.remove('btn-outline-secondary');
+            tombol.classList.add('btn-success');
+            tombol.textContent = 'Tampilkan QR Presensi Kelas';
+            window.clearInterval(intervalMuat);
+            window.clearInterval(intervalHitung);
+            intervalMuat = null;
+            intervalHitung = null;
+        }
+
+        tombol.addEventListener('click', function () {
+            if (terbuka) {
+                tutupPanel();
+            } else {
+                bukaPanel();
+            }
+        });
+    })();
+</script>
+@endpush

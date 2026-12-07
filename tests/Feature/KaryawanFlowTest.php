@@ -122,6 +122,7 @@ class KaryawanFlowTest extends TestCase
             'lat_kantor' => -6.200000,
             'lng_kantor' => 106.816666,
             'radius_maks' => 150,
+            'wajib_qr' => false,
         ]);
 
         $fakeBase64 = 'data:image/jpeg;base64,'.base64_encode('fake-selfie-data');
@@ -159,6 +160,7 @@ class KaryawanFlowTest extends TestCase
             'lat_kantor' => -6.200000,
             'lng_kantor' => 106.816666,
             'radius_maks' => 100,
+            'wajib_qr' => false,
         ]);
 
         $fakeBase64 = 'data:image/jpeg;base64,'.base64_encode('fake-selfie-data');
@@ -186,6 +188,7 @@ class KaryawanFlowTest extends TestCase
             'lat_kantor' => -6.200000,
             'lng_kantor' => 106.816666,
             'radius_maks' => 200,
+            'wajib_qr' => false,
         ]);
 
         Presensi::create([
@@ -326,6 +329,7 @@ class KaryawanFlowTest extends TestCase
             'lat_kantor' => -6.200000,
             'lng_kantor' => 106.816666,
             'radius_maks' => 150,
+            'wajib_qr' => false,
         ]);
 
         $response = $this->actingAs($karyawan, 'karyawan')

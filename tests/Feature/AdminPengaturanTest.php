@@ -252,6 +252,7 @@ class AdminPengaturanTest extends TestCase
             'lat_kantor' => -6.200000,
             'lng_kantor' => 106.816666,
             'radius_maks' => 50,
+            'wajib_qr' => false,
         ]);
 
         $karyawan = $this->buatKaryawan('5000000001');
@@ -284,6 +285,7 @@ class AdminPengaturanTest extends TestCase
             'lat_kantor' => -7.257472,   // Surabaya
             'lng_kantor' => 112.752090,
             'radius_maks' => 100,
+            'wajib_qr' => false,
         ]);
 
         $karyawan = $this->buatKaryawan('5000000002');

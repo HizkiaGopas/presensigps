@@ -100,6 +100,30 @@
                             @enderror
                         </div>
 
+                        <div class="mb-4 p-3 rounded-3 bg-light border">
+                            <div class="form-check form-switch">
+                                <input
+                                    type="checkbox"
+                                    name="wajib_qr"
+                                    id="wajib_qr"
+                                    value="1"
+                                    class="form-check-input @error('wajib_qr') is-invalid @enderror"
+                                    {{ old('wajib_qr', $pengaturan?->wajib_qr ?? true) ? 'checked' : '' }}
+                                >
+                                <label for="wajib_qr" class="form-check-label fw-semibold">
+                                    Wajibkan QR Presensi Kelas
+                                </label>
+                                @error('wajib_qr')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <div class="form-text mt-2">
+                                Jika aktif, mahasiswa harus memindai QR dinamis dari dosen atau memasukkan
+                                kode 6 digit yang berlaku sebelum presensi dapat dikirim. Jika nonaktif,
+                                presensi cukup memakai GPS dan foto selfie.
+                            </div>
+                        </div>
+
                         <button type="submit" class="btn btn-primary w-100">
                             Simpan Pengaturan
                         </button>
@@ -138,6 +162,10 @@
                                 <tr>
                                     <td class="text-secondary ps-0">Radius</td>
                                     <td class="fw-semibold">{{ number_format($pengaturan->radius_maks, 0, ',', '.') }} meter</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-secondary ps-0">QR Presensi</td>
+                                    <td class="fw-semibold">{{ $pengaturan->wajib_qr ? 'Wajib' : 'Opsional' }}</td>
                                 </tr>
                             </table>
                             <a

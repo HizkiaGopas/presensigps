@@ -42,6 +42,7 @@ Route::prefix('dosen')->name('dosen.')->group(function () {
 
     Route::middleware('auth:dosen')->group(function () {
         Route::get('/', [DosenDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/jadwal/{jadwal}/qr-token', [DosenDashboardController::class, 'qrToken'])->name('jadwal.qr-token');
         Route::get('/jadwal/{jadwal}', [DosenDashboardController::class, 'show'])->name('jadwal.show');
         Route::get('/jadwal/{jadwal}/export/excel', [DosenDashboardController::class, 'exportExcel'])->name('jadwal.export.excel');
         Route::get('/jadwal/{jadwal}/export/pdf', [DosenDashboardController::class, 'exportPdf'])->name('jadwal.export.pdf');

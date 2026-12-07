@@ -34,7 +34,10 @@ class AdminPengaturanController extends Controller
             'lat_kantor' => ['required', 'numeric', 'between:-90,90'],
             'lng_kantor' => ['required', 'numeric', 'between:-180,180'],
             'radius_maks' => ['required', 'integer', 'min:1', 'max:50000'],
+            'wajib_qr' => ['nullable', 'boolean'],
         ]);
+
+        $dataValid['wajib_qr'] = $request->boolean('wajib_qr');
 
         PengaturanKantor::updateOrCreate(
             ['id' => 1],

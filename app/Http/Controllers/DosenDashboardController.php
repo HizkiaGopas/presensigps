@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\DosenSesiPresensiExport;
 use App\Models\Dosen;
 use App\Models\JadwalKuliah;
+use App\Services\QrSesiService;
 use App\Services\RekapKehadiranService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -107,6 +108,13 @@ class DosenDashboardController extends Controller
         ]);
 
         return $pdf->download('presensi-sesi-'.$jadwal->id.'-'.$jadwal->tanggal->format('Y-m-d').'.pdf');
+    }
+
+    public function qrToken(JadwalKuliah $jadwal, QrSesiService $qrSesiService)
+    {
+        $this->pastikanDosenPengampu($jadwal);
+
+        return response()->json($qrSesiService->buatUntukJadwal($jadwal));
     }
 
     private function pastikanDosenPengampu(JadwalKuliah $jadwal): void
