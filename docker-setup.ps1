@@ -36,7 +36,7 @@ Write-Host "→ Menjalankan migration..." -ForegroundColor Yellow
 docker compose exec app php artisan migrate --force
 
 Write-Host "→ Menjalankan seeder admin..." -ForegroundColor Yellow
-docker compose exec app php artisan db:seed --class=AdminSeeder --force
+docker compose exec app php artisan db:seed --class=DatabaseSeeder --force
 
 # 6. Set symlink storage
 docker compose exec app php artisan storage:link
@@ -45,7 +45,7 @@ Write-Host ""
 Write-Host "=== SELESAI ===" -ForegroundColor Green
 Write-Host "Aplikasi berjalan di: http://localhost:8000" -ForegroundColor Cyan
 Write-Host "Panel admin:          http://localhost:8000/panel/login" -ForegroundColor Cyan
-Write-Host "Login admin:          admin@example.com / admin123" -ForegroundColor Cyan
+Write-Host "Login admin:          admin@example.com (password sementara tampil pada output seeder)" -ForegroundColor Cyan
 Write-Host ""
 # Tampilkan IP lokal
 Write-Host "=== IP Lokal (untuk akses dari HP) ===" -ForegroundColor Yellow
