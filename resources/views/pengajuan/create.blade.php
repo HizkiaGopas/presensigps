@@ -1,31 +1,15 @@
 @extends('layout.presensi')
-@section('title', 'Form Pengajuan - E-Presensi GPS')
-
-@section('header')
-<div class="appHeader text-light">
-    <div class="left">
-        <a href="{{ route('pengajuan.index') }}" class="headerButton" aria-label="Kembali ke Daftar Pengajuan">
-            <ion-icon name="chevron-back-outline"></ion-icon>
-        </a>
-    </div>
-    <div class="pageTitle">Form Pengajuan</div>
-    <div class="right"></div>
-</div>
-@endsection
+@section('title', 'Pengajuan Izin - E-Presensi GPS')
+@section('heading', 'Pengajuan Izin')
 
 @section('content')
 <div id="pengajuan-create-section" class="mx-auto" style="max-width: 680px;">
-    {{-- Header Desktop --}}
-    <div class="hidden md:flex items-center justify-between mb-4">
-        <div>
-            <a href="{{ route('pengajuan.index') }}" class="text-muted small fw-semibold d-inline-block mb-1" style="text-decoration: none;">
-                &larr; Kembali ke Daftar Pengajuan
-            </a>
-            <h1 class="mb-0 fw-bold" style="font-size: 20px; color: #0f172a;">Form Pengajuan Izin &amp; Sakit</h1>
-        </div>
+    <div class="mb-3">
+        <a href="{{ route('pengajuan.index') }}" class="text-muted small fw-semibold d-inline-block" style="text-decoration: none;">
+            &larr; Kembali ke Pengajuan Izin
+        </a>
     </div>
 
-    {{-- Alert Error Global --}}
     @if ($errors->any())
         <div class="alert alert-danger mb-3" role="alert" style="font-size: 13px; border-radius: 12px;">
             <ul class="mb-0 pl-3">
@@ -37,6 +21,7 @@
     @endif
 
     <div class="ux-card p-4">
+        <h2 class="mb-3 fw-bold" style="font-size: 16px; color: #0f172a;">Form Pengajuan Izin</h2>
         <form action="{{ route('pengajuan.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
@@ -49,7 +34,6 @@
                     <option value="">-- Pilih Jenis Pengajuan --</option>
                     <option value="izin" {{ old('jenis') == 'izin' ? 'selected' : '' }}>Izin</option>
                     <option value="sakit" {{ old('jenis') == 'sakit' ? 'selected' : '' }}>Sakit</option>
-                    <option value="cuti" {{ old('jenis') == 'cuti' ? 'selected' : '' }}>Cuti</option>
                 </select>
                 @error('jenis')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -89,7 +73,7 @@
                 </label>
                 <textarea name="keterangan" id="keterangan" rows="3"
                           class="form-control @error('keterangan') is-invalid @enderror"
-                          placeholder="Tuliskan keterangan detail pengajuan..." required
+                          placeholder="Tuliskan keterangan izin atau sakit..." required
                           style="font-size: 13px; border-radius: 10px;">{{ old('keterangan') }}</textarea>
                 @error('keterangan')
                     <div class="invalid-feedback">{{ $message }}</div>

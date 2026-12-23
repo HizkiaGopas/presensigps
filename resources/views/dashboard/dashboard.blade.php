@@ -6,6 +6,7 @@
     $tanggalHariIniId = \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d M Y');
     $jumlahSesiHariIni = $sesiHariIni->count();
     $jumlahSelesaiHariIni = $sesiHariIni->filter(fn ($s) => $s['presensi'] !== null)->count();
+    $totalIzinTampilan = $rekapIzin + $rekapSakit;
 @endphp
 
 @if (session('success'))
@@ -21,7 +22,6 @@
     </div>
 @endif
 
-{{-- Header Halaman Desktop --}}
 <div class="hidden md:flex items-center justify-between mb-6">
     <div>
         <h1 class="mb-1 fw-bold" style="font-size: 22px; color: #0f172a;">Beranda Presensi Kuliah</h1>
@@ -35,22 +35,13 @@
     </span>
 </div>
 
-{{-- Grid Responsif 2 Kolom di Desktop (12 kolom) --}}
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 ux-grid ux-grid-lg-12">
 
-    {{-- KOLOM KIRI (lg:col-span-5) --}}
     <div class="lg:col-span-5 ux-lg-span-5 flex flex-col gap-4">
 
-        {{-- Kartu Profil Ringkas Mahasiswa --}}
-        <div class="ux-home-hero-card">
+        <a href="{{ route('profil') }}" class="ux-home-hero-card" aria-label="Buka Profil Saya">
             <div class="d-flex align-items-center gap-3">
-                @if($karyawan->foto)
-                    <img src="{{ asset('storage/uploads/karyawan/' . $karyawan->foto) }}"
-                         alt="Foto profil {{ $karyawan->nama_lengkap }}" class="ux-avatar">
-                @else
-                    <img src="{{ asset('assets/img/sample/avatar/avatar1.jpg') }}"
-                         alt="Foto profil default" class="ux-avatar">
-                @endif
+                <x-avatar-3x4 :src="$karyawan->foto ? asset('storage/uploads/karyawan/' . $karyawan->foto) : null" :nama="$karyawan->nama_lengkap" variant="hero" />
                 <div class="min-w-0 flex-1">
                     <div style="font-size: 12px; color: rgba(255,255,255,0.78);">Selamat datang,</div>
                     <h2 class="mb-0 text-white fw-bold text-truncate" style="font-size: 18px; line-height: 1.25;">
@@ -60,10 +51,10 @@
                         {{ $karyawan->labelAkademik() }} &middot; NIM {{ $karyawan->nik }}
                     </span>
                 </div>
+                <ion-icon name="chevron-forward-outline" style="font-size: 20px; color: rgba(255,255,255,0.8); flex-shrink: 0;"></ion-icon>
             </div>
-        </div>
+        </a>
 
-        {{-- Kartu Ringkasan Hari Ini --}}
         <div class="ux-card p-4">
             <div class="d-flex justify-content-between align-items-start gap-2 pb-3" style="border-bottom: 1px solid #f1f5f9;">
                 <div>
@@ -90,7 +81,6 @@
                 </div>
             </div>
 
-            {{-- Jadwal Kuliah Hari Ini --}}
             <div class="mt-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="fw-bold" style="font-size: 13px; color: #1e293b;">Jadwal Kuliah Hari Ini</span>
@@ -146,7 +136,6 @@
             </div>
         </div>
 
-        {{-- Kartu Aksi Presensi Sesi --}}
         <div class="ux-card p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h3 class="mb-0 fw-bold" style="font-size: 14px; color: #1e293b;">Aksi Presensi Sesi</h3>
@@ -186,108 +175,74 @@
         </div>
     </div>
 
-    {{-- KOLOM KANAN (lg:col-span-7) --}}
     <div class="lg:col-span-7 ux-lg-span-7 flex flex-col gap-4">
 
-        {{-- Kartu Rekap Bulan Ini --}}
         <div class="ux-card p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                 <h3 class="mb-0 fw-bold" style="font-size: 14px; color: #1e293b;">Rekap {{ $namaBulan }}</h3>
-                <a href="{{ route('pengajuan.index') }}" class="small fw-semibold" style="font-size: 12px; color: #1d4ed8;">
+                <a href="{{ route('pengajuan.index') }}" class="small fw-semibold" style="font-size: 12px; color: #1d4ed8; white-space: nowrap;">
                     Ajukan Izin &rarr;
                 </a>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 ux-grid-2-fixed ux-rekap-4col">
-                <div class="ux-rekap-card">
-                    <div class="ux-rekap-icon" style="background: #dbeafe; color: #1d4ed8;">
-                        <ion-icon name="checkmark-circle-outline"></ion-icon>
-                    </div>
-                    <div class="ux-rekap-value">{{ $rekapHadir }} Sesi</div>
-                    <div class="ux-rekap-label">Hadir</div>
-                </div>
-                <div class="ux-rekap-card">
-                    <div class="ux-rekap-icon" style="background: #fee2e2; color: #b91c1c;">
-                        <ion-icon name="alarm-outline"></ion-icon>
-                    </div>
-                    <div class="ux-rekap-value">{{ $rekapTerlambat }} Sesi</div>
-                    <div class="ux-rekap-label">Terlambat</div>
-                </div>
-                <div class="ux-rekap-card">
-                    <div class="ux-rekap-icon" style="background: #fef3c7; color: #b45309;">
-                        <ion-icon name="document-text-outline"></ion-icon>
-                    </div>
-                    <div class="ux-rekap-value">{{ $rekapIzin }} Hari</div>
-                    <div class="ux-rekap-label">Izin</div>
-                </div>
-                <div class="ux-rekap-card">
-                    <div class="ux-rekap-icon" style="background: #ffe4e6; color: #be123c;">
-                        <ion-icon name="medkit-outline"></ion-icon>
-                    </div>
-                    <div class="ux-rekap-value">{{ $rekapSakit }} Hari</div>
-                    <div class="ux-rekap-label">Sakit</div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Kartu Statistik Kehadiran --}}
-        <div class="ux-card p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <div>
-                    <h3 class="mb-0 fw-bold" style="font-size: 14px; color: #1e293b;">Statistik Kehadiran</h3>
-                    <p class="mb-0 text-muted" style="font-size: 12px;">
-                        Persentase kedisiplinan bulan {{ $namaBulan }}
-                    </p>
-                </div>
-                <span class="ux-badge ux-badge-cuti">
-                    Target {{ $targetHariKerja }} sesi kuliah
+            <div class="mb-3">
+                <span class="ux-badge" style="background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; white-space: nowrap;">
+                    Target: {{ $targetHariKerja }} sesi
                 </span>
             </div>
 
             <div class="flex flex-col gap-3">
                 <div>
-                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 13px;">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1" style="font-size: 13px;">
                         <span class="fw-semibold" style="color: #1e293b;">Kehadiran Sesi</span>
-                        <span class="fw-bold" style="color: #1d4ed8;">
+                        <span class="fw-bold" style="color: #1d4ed8; white-space: nowrap;">
                             {{ $rekapHadir }}/{{ $targetHariKerja }} sesi ({{ $persenKehadiran }}%)
                         </span>
                     </div>
                     <div class="ux-progress-track" role="progressbar" aria-valuenow="{{ $persenKehadiran }}" aria-valuemin="0" aria-valuemax="100">
-                        <div class="ux-progress-fill bg-blue-600" style="width: {{ $persenKehadiran }}%; background-color: #2563eb;"></div>
+                        <div class="ux-progress-fill" style="width: {{ $persenKehadiran }}%; background-color: #2563eb;"></div>
                     </div>
                 </div>
 
                 <div>
-                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 13px;">
-                        <span class="fw-semibold" style="color: #1e293b;">Ketepatan Waktu (&le; +15 Menit)</span>
-                        <span class="fw-bold" style="color: #15803d;">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1" style="font-size: 13px;">
+                        <span class="fw-semibold" style="color: #1e293b;">Tepat Waktu</span>
+                        <span class="fw-bold" style="color: #15803d; white-space: nowrap;">
                             @if($rekapHadir > 0)
-                                {{ $tepatWaktu }}/{{ $rekapHadir }} tepat waktu ({{ $persenTepatWaktu }}%)
+                                {{ $persenTepatWaktu }}%
                             @else
-                                Belum ada presensi (0%)
+                                Belum ada data
                             @endif
                         </span>
                     </div>
                     <div class="ux-progress-track" role="progressbar" aria-valuenow="{{ $persenTepatWaktu }}" aria-valuemin="0" aria-valuemax="100">
-                        <div class="ux-progress-fill bg-emerald-600" style="width: {{ $persenTepatWaktu }}%; background-color: #059669;"></div>
+                        <div class="ux-progress-fill" style="width: {{ $persenTepatWaktu }}%; background-color: #059669;"></div>
                     </div>
                 </div>
+            </div>
 
-                <div>
-                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 13px;">
-                        <span class="fw-semibold" style="color: #1e293b;">Izin / Sakit</span>
-                        <span class="fw-bold" style="color: #b45309;">
-                            {{ $rekapIzin }} Izin &middot; {{ $rekapSakit }} Sakit ({{ $persenIzinSakit }}%)
-                        </span>
+            <div class="pt-rekap-strip">
+                <div class="pt-rekap-strip-item">
+                    <div class="pt-rekap-strip-value" style="color: #1d4ed8;">
+                        {{ $rekapHadir }}<span class="pt-rekap-strip-unit">Sesi</span>
                     </div>
-                    <div class="ux-progress-track" role="progressbar" aria-valuenow="{{ $persenIzinSakit }}" aria-valuemin="0" aria-valuemax="100">
-                        <div class="ux-progress-fill bg-amber-500" style="width: {{ $persenIzinSakit }}%; background-color: #f59e0b;"></div>
+                    <div class="pt-rekap-strip-label">Hadir</div>
+                </div>
+                <div class="pt-rekap-strip-item">
+                    <div class="pt-rekap-strip-value" style="color: #b91c1c;">
+                        {{ $rekapTerlambat }}<span class="pt-rekap-strip-unit">Sesi</span>
                     </div>
+                    <div class="pt-rekap-strip-label">Terlambat</div>
+                </div>
+                <div class="pt-rekap-strip-item">
+                    <div class="pt-rekap-strip-value" style="color: #b45309;">
+                        {{ $totalIzinTampilan }}<span class="pt-rekap-strip-unit">Hari</span>
+                    </div>
+                    <div class="pt-rekap-strip-label">Izin</div>
                 </div>
             </div>
         </div>
 
-        {{-- Riwayat Bulan Ini --}}
         <div class="ux-card ux-tabs-card p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h3 class="mb-0 fw-bold" style="font-size: 14px; color: #1e293b;">Riwayat Presensi Bulan Ini</h3>

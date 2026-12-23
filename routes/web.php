@@ -19,26 +19,38 @@ use App\Http\Controllers\PrivateFileController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama redirect ke dashboard jika mahasiswa sudah login
 Route::get('/', function () {
     if (Auth::guard('karyawan')->check()) {
         return redirect()->route('dashboard');
     }
 
+    if (Auth::guard('web')->check()) {
+        $user = Auth::guard('web')->user();
+        if ($user !== null && $user->role === 'dosen') {
+            return redirect()->route('dosen.dashboard');
+        }
+
+        return redirect()->route('admin.dashboard');
+    }
+
+    if (Auth::guard('dosen')->check()) {
+        return redirect()->route('dosen.dashboard');
+    }
+
     return view('auth.login');
 });
 
-// Route Autentikasi Mahasiswa (guard: karyawan)
 Route::post('/proseslogin', [AuthController::class, 'proseslogin'])
     ->middleware('throttle:5,1')
     ->name('proseslogin');
+Route::post('/prosesloginadmin', [AuthController::class, 'proseslogin'])
+    ->middleware('throttle:5,1')
+    ->name('prosesloginadmin');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Berkas privat presensi & lampiran izin (akses divalidasi di controller)
 Route::get('/files/absensi/{presensi}', [PrivateFileController::class, 'absensi'])->name('files.absensi');
 Route::get('/files/izin/{pengajuan}', [PrivateFileController::class, 'izin'])->name('files.izin');
 
-// Portal Dosen (Read-Only Monitoring, guard: dosen)
 Route::prefix('dosen')->name('dosen.')->group(function () {
     Route::middleware('guest:dosen')->group(function () {
         Route::get('/login', [DosenAuthController::class, 'formLogin'])->name('login');
@@ -57,11 +69,10 @@ Route::prefix('dosen')->name('dosen.')->group(function () {
     });
 });
 
-// Panel Admin / Staff Prodi (guard: web)
 Route::prefix('panel')->name('admin.')->group(function () {
     Route::middleware('guest:web')->group(function () {
         Route::get('/login', [AuthController::class, 'formLoginAdmin'])->name('login');
-        Route::post('/login', [AuthController::class, 'prosesLoginAdmin'])
+        Route::post('/login', [AuthController::class, 'proseslogin'])
             ->middleware('throttle:5,1')
             ->name('login.proses');
     });
@@ -99,20 +110,17 @@ Route::prefix('panel')->name('admin.')->group(function () {
     });
 });
 
-// Route Mahasiswa yang dilindungi middleware auth:karyawan
 Route::middleware('auth:karyawan')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/jadwal', [JadwalMahasiswaController::class, 'index'])->name('jadwal.index');
     Route::get('/profil', [DashboardController::class, 'profil'])->name('profil');
 
-    // Route Presensi
     Route::get('/presensi/histori', [PresensiController::class, 'histori'])->name('presensi.histori');
     Route::get('/presensi', [PresensiController::class, 'index'])->name('presensi.index');
     Route::post('/presensi', [PresensiController::class, 'store'])
         ->middleware('throttle:15,1')
         ->name('presensi.store');
 
-    // Route Pengajuan Izin / Sakit / Cuti
     Route::get('/pengajuan', [PengajuanIzinController::class, 'index'])->name('pengajuan.index');
     Route::get('/pengajuan/create', [PengajuanIzinController::class, 'create'])->name('pengajuan.create');
     Route::post('/pengajuan', [PengajuanIzinController::class, 'store'])

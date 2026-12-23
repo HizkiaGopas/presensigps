@@ -4,33 +4,34 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f3f6fb">
+    <meta name="theme-color" content="#0F2557">
     <title>Login Dosen - E-Presensi Informatika</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/portal-theme.css') }}">
     <style>
         body {
             min-height: 100vh;
             background:
-                radial-gradient(circle at 12% 12%, rgba(13, 148, 136, .12), transparent 28rem),
-                #f3f6fb;
+                radial-gradient(circle at 12% 12%, rgba(15, 37, 87, .12), transparent 28rem),
+                #F4F6FA;
         }
         .login-shell { min-height: 100vh; }
         .login-card {
             max-width: 440px;
-            border: 1px solid #e5eaf2;
-            border-radius: 1rem;
-            box-shadow: 0 1.25rem 3.5rem rgba(31, 45, 61, .09);
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            box-shadow: 0 1.25rem 3.5rem rgba(15, 37, 87, .09);
         }
         .brand-mark {
-            display: grid;
-            width: 3rem;
-            height: 3rem;
-            place-items: center;
-            border-radius: .85rem;
-            color: #fff;
-            background: #0f766e;
-            font-size: 1.15rem;
-            font-weight: 700;
+            display: inline-flex;
+            width: 3.25rem;
+            height: 3.25rem;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0F2557 0%, #1E3A8A 100%);
+            padding: 6px;
+            flex-shrink: 0;
         }
     </style>
 </head>
@@ -39,9 +40,13 @@
     <main class="container login-shell d-flex align-items-center justify-content-center py-5">
         <section class="login-card card w-100 p-4 p-md-5">
             <div class="d-flex align-items-center gap-3 mb-4">
-                <div class="brand-mark" aria-hidden="true">DS</div>
+                <div class="brand-mark">
+                    <img src="{{ asset('assets/img/logo_unhan.png') }}" alt="Logo UNHAN RI"
+                         style="width: 100%; height: 100%; object-fit: contain;"
+                         onerror="this.style.display='none';">
+                </div>
                 <div>
-                    <div class="fw-bold text-dark">E-Presensi Informatika</div>
+                    <div class="fw-bold" style="color: #0F2557;">E-Presensi GPS</div>
                     <div class="small text-secondary">Portal Pemantauan Dosen</div>
                 </div>
             </div>
@@ -94,7 +99,7 @@
                     <label class="form-check-label text-secondary" for="remember">Ingat saya di perangkat ini</label>
                 </div>
 
-                <button type="submit" class="btn btn-lg w-100 fw-semibold text-white" style="background: #0f766e;">
+                <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">
                     Masuk Portal Dosen
                 </button>
             </form>

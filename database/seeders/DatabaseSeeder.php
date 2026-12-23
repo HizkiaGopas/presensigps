@@ -11,17 +11,27 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        $password = Str::random(32);
+        $adminPassword = Str::random(32);
         $admin = User::firstOrCreate(
-            ['email' => 'admin@example.com'],
+            ['email' => 'admin@kantor.com'],
             [
                 'name' => 'Administrator',
-                'password' => $password,
+                'nim' => '1234567',
+                'role' => 'admin',
+                'password' => $adminPassword,
+            ],
+        );
+
+        $dosenPassword = Str::random(32);
+        $dosen = User::firstOrCreate(
+            ['email' => 'dosen@kantor.com'],
+            [
+                'name' => 'Dosen',
+                'nim' => '123456',
+                'role' => 'dosen',
+                'password' => $dosenPassword,
             ],
         );
 
@@ -29,9 +39,19 @@ class DatabaseSeeder extends Seeder
             if ($admin->wasRecentlyCreated) {
                 $this->command->info('Akun admin berhasil dibuat.');
                 $this->command->line('Email: '.$admin->email);
-                $this->command->line('Password sementara: '.$password);
+                $this->command->line('NIM: '.$admin->nim);
+                $this->command->line('Password sementara: '.$adminPassword);
             } else {
-                $this->command->info('Akun admin admin@example.com sudah ada; password tidak diubah.');
+                $this->command->info('Akun admin admin@kantor.com sudah ada; password tidak diubah.');
+            }
+
+            if ($dosen->wasRecentlyCreated) {
+                $this->command->info('Akun dosen berhasil dibuat.');
+                $this->command->line('Email: '.$dosen->email);
+                $this->command->line('NIM: '.$dosen->nim);
+                $this->command->line('Password sementara: '.$dosenPassword);
+            } else {
+                $this->command->info('Akun dosen dosen@kantor.com sudah ada; password tidak diubah.');
             }
         }
     }

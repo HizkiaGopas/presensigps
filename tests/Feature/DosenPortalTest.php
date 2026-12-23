@@ -7,7 +7,9 @@ use App\Models\JadwalKuliah;
 use App\Models\Karyawan;
 use App\Models\PengajuanIzin;
 use App\Models\Presensi;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class DosenPortalTest extends TestCase
@@ -16,6 +18,21 @@ class DosenPortalTest extends TestCase
 
     public function test_dosen_can_log_in_with_nidn_nip_and_logout_without_invalidating_karyawan_guard(): void
     {
+        $dosenUser = User::factory()->create([
+            'email' => 'dosen@kantor.com',
+            'nim' => '123456',
+            'role' => 'dosen',
+            'password' => 'rahasia123',
+        ]);
+
+        $this->post(route('proseslogin'), [
+            'nim' => '123456',
+            'password' => 'rahasia123',
+        ])->assertRedirect(route('dosen.dashboard'));
+
+        $this->assertAuthenticatedAs($dosenUser, 'web');
+        Auth::guard('web')->logout();
+
         $dosen = Dosen::create([
             'nidn_nip' => '198701012010',
             'nama_lengkap' => 'Dr. Jonson',

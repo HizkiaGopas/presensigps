@@ -1,19 +1,12 @@
 @extends('layout.presensi')
-@section('title', 'Profil Mahasiswa - E-Presensi GPS')
-
-@section('header')
-<div class="appHeader text-light">
-    <div class="left"></div>
-    <div class="pageTitle">Profil Saya</div>
-    <div class="right"></div>
-</div>
-@endsection
+@section('title', 'Profil Saya - E-Presensi GPS')
+@section('heading', 'Profil Saya')
 
 @section('content')
 <div>
     <div class="hidden md:flex items-center justify-between mb-5">
         <div>
-            <h1 class="mb-1 fw-bold" style="font-size: 22px; color: #0f172a;">Profil Mahasiswa</h1>
+            <h1 class="mb-1 fw-bold" style="font-size: 22px; color: #0f172a;">Profil Saya</h1>
             <p class="mb-0 text-muted" style="font-size: 13px;">
                 Informasi akun akademik, ringkasan kehadiran, dan pengaturan sesi Anda.
             </p>
@@ -24,19 +17,11 @@
         <div class="lg:col-span-7 ux-lg-span-7 flex flex-col gap-4">
             <div class="ux-card p-4">
                 <div class="d-flex align-items-center gap-3">
-                    @if($karyawan->foto)
-                        <img src="{{ asset('storage/uploads/karyawan/' . $karyawan->foto) }}"
-                             alt="Foto profil {{ $karyawan->nama_lengkap }}"
-                             style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #cbd5e1; flex-shrink: 0;">
-                    @else
-                        <img src="{{ asset('assets/img/sample/avatar/avatar1.jpg') }}"
-                             alt="Foto profil default"
-                             style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #cbd5e1; flex-shrink: 0;">
-                    @endif
+                    <x-avatar-3x4 :src="$karyawan->foto ? asset('storage/uploads/karyawan/' . $karyawan->foto) : null" :nama="$karyawan->nama_lengkap" variant="profile" />
                     <div class="min-w-0 flex-1">
                         <h2 class="mb-0 fw-bold" style="font-size: 18px; color: #0f172a;">{{ $karyawan->nama_lengkap }}</h2>
                         <div class="text-muted mt-1" style="font-size: 13px;">{{ $karyawan->labelAkademik() }}</div>
-                        <span class="ux-badge ux-badge-cuti mt-2">NIM: {{ $karyawan->nik }}</span>
+                        <span class="ux-badge ux-badge-izin mt-2" style="background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE;">NIM: {{ $karyawan->nik }}</span>
                     </div>
                 </div>
             </div>
@@ -89,12 +74,12 @@
                 </a>
                 <a href="{{ route('pengajuan.index') }}"
                    class="btn btn-outline-secondary btn-block ux-btn-touch w-100 mb-3" style="font-size: 14px;">
-                    <ion-icon name="document-text-outline"></ion-icon> Riwayat Pengajuan Izin
+                    <ion-icon name="document-text-outline"></ion-icon> Pengajuan Izin
                 </a>
 
-                <form action="{{ route('logout') }}" method="POST">
+                <form action="{{ route('logout') }}" method="POST" id="form-logout-mahasiswa">
                     @csrf
-                    <button type="submit" class="btn btn-danger btn-block ux-btn-touch w-100" style="font-size: 14px;">
+                    <button type="button" id="btn-trigger-logout" class="btn btn-danger btn-block ux-btn-touch w-100" style="font-size: 14px; background-color: #B91C1C; border-color: #B91C1C;">
                         <ion-icon name="log-out-outline"></ion-icon> Keluar dari Akun
                     </button>
                 </form>
@@ -102,4 +87,55 @@
         </div>
     </div>
 </div>
+
+<div class="pt-confirm-backdrop" id="modal-konfirmasi-logout" role="dialog" aria-modal="true" aria-labelledby="judul-konfirmasi-logout">
+    <div class="pt-confirm-dialog">
+        <h3 id="judul-konfirmasi-logout" class="mb-2 fw-bold" style="font-size: 16px; color: #111827;">Konfirmasi Keluar</h3>
+        <p class="mb-4 text-muted" style="font-size: 13px; line-height: 1.5;">
+            Apakah Anda yakin ingin keluar dari akun E-Presensi GPS? Anda perlu masuk kembali untuk melakukan presensi.
+        </p>
+        <div class="d-flex gap-2 justify-content-end">
+            <button type="button" id="btn-batal-logout" class="btn btn-light border px-3" style="border-radius: 10px; font-size: 13px; font-weight: 600;">Batal</button>
+            <button type="button" id="btn-ya-logout" class="btn btn-danger px-3" style="border-radius: 10px; font-size: 13px; font-weight: 600; background-color: #B91C1C; border-color: #B91C1C;">Ya, Keluar</button>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+    (function () {
+        var triggerBtn = document.getElementById('btn-trigger-logout');
+        var modal = document.getElementById('modal-konfirmasi-logout');
+        var batalBtn = document.getElementById('btn-batal-logout');
+        var yaBtn = document.getElementById('btn-ya-logout');
+        var form = document.getElementById('form-logout-mahasiswa');
+
+        function tutupModal() {
+            if (modal) modal.classList.remove('is-open');
+        }
+
+        if (triggerBtn && modal) {
+            triggerBtn.addEventListener('click', function () {
+                modal.classList.add('is-open');
+            });
+        }
+        if (batalBtn) {
+            batalBtn.addEventListener('click', tutupModal);
+        }
+        if (modal) {
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) tutupModal();
+            });
+        }
+        if (yaBtn && form) {
+            yaBtn.addEventListener('click', function () {
+                form.submit();
+            });
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') tutupModal();
+        });
+    })();
+</script>
+@endpush
 @endsection

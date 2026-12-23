@@ -26,6 +26,6 @@ class ExampleTest extends TestCase
         ])->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('https://example.trycloudflare.com/assets/css/style.css', false);
+        $response->assertSee('https://example.trycloudflare.com/assets/css/portal-theme.css', false);
     }
 }

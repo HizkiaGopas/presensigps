@@ -7,106 +7,146 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f7fb">
+    <meta name="theme-color" content="#B91C1C">
     <title>@yield('title', 'Portal Dosen') - E-Presensi Informatika</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
         crossorigin="anonymous"
     >
-    <style>
-        :root {
-            --dosen-sidebar-width: 260px;
-            --dosen-ink: #172b4d;
-            --dosen-border: #e8edf4;
-            --dosen-bg: #f5f7fb;
-            --dosen-teal: #0f766e;
-        }
-        body { min-height: 100vh; color: var(--dosen-ink); background: var(--dosen-bg); }
-        .dosen-sidebar {
-            position: fixed; inset: 0 auto 0 0; z-index: 1030;
-            display: flex; width: var(--dosen-sidebar-width); flex-direction: column;
-            padding: 1.5rem 1rem; border-right: 1px solid var(--dosen-border); background: #fff;
-        }
-        .dosen-brand { display: flex; align-items: center; gap: .75rem; padding: 0 .75rem 1.75rem; color: inherit; text-decoration: none; }
-        .dosen-brand-mark {
-            display: grid; width: 2.5rem; height: 2.5rem; place-items: center;
-            border-radius: .75rem; color: #fff; background: var(--dosen-teal); font-weight: 700;
-        }
-        .dosen-nav-link {
-            display: flex; align-items: center; gap: .75rem; padding: .65rem .75rem;
-            border-radius: .6rem; color: #52627a; font-weight: 600; text-decoration: none;
-        }
-        .dosen-nav-link.active { color: var(--dosen-teal); background: #f0fdfa; }
-        .dosen-sidebar-footer { margin-top: auto; padding: 1rem .75rem 0; border-top: 1px solid var(--dosen-border); }
-        .dosen-main { min-height: 100vh; margin-left: var(--dosen-sidebar-width); }
-        .dosen-topbar {
-            display: flex; min-height: 76px; align-items: center; justify-content: space-between;
-            gap: 1rem; padding: 1rem 2rem; border-bottom: 1px solid var(--dosen-border); background: #fff;
-        }
-        .dosen-content { max-width: 1440px; margin: 0 auto; padding: 2rem; }
-        .dosen-stat-card { height: 100%; border: 1px solid var(--dosen-border); border-radius: .9rem; box-shadow: 0 .25rem 1rem rgba(31, 45, 61, .04); }
-        @media (max-width: 767.98px) {
-            .dosen-sidebar { position: static; width: 100%; padding: 1rem; border-right: 0; border-bottom: 1px solid var(--dosen-border); }
-            .dosen-main { margin-left: 0; }
-            .dosen-topbar { min-height: 64px; padding: .85rem 1rem; }
-            .dosen-content { padding: 1.25rem 1rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('assets/css/portal-theme.css') }}">
     @stack('styles')
 </head>
 
-<body>
-    <aside class="dosen-sidebar">
-        <a href="{{ route('dosen.dashboard') }}" class="dosen-brand">
-            <span class="dosen-brand-mark" aria-hidden="true">DS</span>
-            <span>
-                <span class="d-block fw-bold">Portal Dosen</span>
-                <span class="small text-secondary">Monitoring Kehadiran</span>
-            </span>
-        </a>
+<body class="pt-shell">
+    <header class="pt-topbar">
+        <div class="pt-topbar-inner">
+            <div class="pt-topbar-left">
+                <button type="button" class="pt-hamburger" id="pt-drawer-open" aria-label="Buka menu navigasi">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="4" y1="6" x2="20" y2="6" />
+                        <line x1="4" y1="12" x2="20" y2="12" />
+                        <line x1="4" y1="18" x2="20" y2="18" />
+                    </svg>
+                </button>
+                <a href="{{ route('dosen.dashboard') }}" class="pt-brand">
+                    <span class="pt-brand-logo-wrap">
+                        <img src="{{ asset('assets/img/logo_unhan.png') }}" alt="Logo UNHAN RI" class="pt-brand-logo" onerror="this.style.display='none';">
+                    </span>
+                    <span class="pt-brand-divider" aria-hidden="true"></span>
+                    <span class="pt-brand-text">
+                        <span class="pt-brand-title">E-PRESENSI GPS</span>
+                        <span class="pt-brand-subtitle">UNIVERSITAS PERTAHANAN RI</span>
+                    </span>
+                </a>
+            </div>
 
-        <nav aria-label="Navigasi dosen">
-            <a href="{{ route('dosen.dashboard') }}"
-               class="dosen-nav-link {{ request()->routeIs('dosen.dashboard') || request()->routeIs('dosen.jadwal.*') ? 'active' : '' }}">
-                <span aria-hidden="true">▦</span>
-                Jadwal &amp; Kehadiran
+            <nav class="pt-nav-desktop" aria-label="Navigasi dosen">
+                <a href="{{ route('dosen.dashboard') }}" class="pt-nav-link {{ request()->routeIs('dosen.dashboard') || request()->routeIs('dosen.jadwal.*') ? 'is-active' : '' }}">
+                    Jadwal &amp; Kehadiran
+                </a>
+            </nav>
+
+            <div class="pt-topbar-right">
+                <div class="pt-user-chip">
+                    <x-avatar-3x4 :src="null" :nama="$dosen->nama_lengkap" variant="topbar" />
+                    <div class="pt-user-meta">
+                        <div class="pt-user-name">{{ $dosen->nama_lengkap }}</div>
+                        <div class="pt-user-role">Dosen</div>
+                    </div>
+                </div>
+                <form action="{{ route('dosen.logout') }}" method="POST" class="m-0">
+                    @csrf
+                    <button type="submit" class="pt-logout-pill">Keluar</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <div class="pt-drawer-backdrop" id="pt-drawer-backdrop"></div>
+    <aside class="pt-drawer" id="pt-drawer" aria-label="Menu navigasi dosen">
+        <div class="pt-drawer-header">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <x-avatar-3x4 :src="null" :nama="$dosen->nama_lengkap" variant="drawer" />
+                <div class="min-w-0">
+                    <div class="fw-bold text-truncate" style="font-size: 13px; color: #111827;">{{ $dosen->labelNama() }}</div>
+                    <div class="text-truncate" style="font-size: 11px; color: #6B7280;">NIDN/NIP: {{ $dosen->nidn_nip }}</div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-light border" id="pt-drawer-close" aria-label="Tutup menu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <nav class="pt-drawer-nav">
+            <a href="{{ route('dosen.dashboard') }}" class="pt-drawer-link {{ request()->routeIs('dosen.dashboard') || request()->routeIs('dosen.jadwal.*') ? 'is-active' : '' }}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Jadwal &amp; Kehadiran</span>
             </a>
         </nav>
 
-        <div class="dosen-sidebar-footer">
-            <div class="small fw-semibold text-truncate">{{ $dosen->labelNama() }}</div>
-            <div class="small text-secondary text-truncate">NIDN/NIP: {{ $dosen->nidn_nip }}</div>
-            <form action="{{ route('dosen.logout') }}" method="POST" class="mt-3">
+        <div class="pt-drawer-footer">
+            <form action="{{ route('dosen.logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Keluar</button>
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100 fw-semibold">Keluar</button>
             </form>
         </div>
     </aside>
 
-    <div class="dosen-main">
-        <header class="dosen-topbar">
+    <section class="pt-hero-band">
+        <div class="pt-hero-inner">
             <div>
-                <span class="small text-secondary">Prodi Informatika &middot; Read-Only Monitoring</span>
-                <h1 class="h5 fw-bold mb-0">@yield('heading', 'Jadwal Mengajar')</h1>
+                <div class="pt-hero-breadcrumb">
+                    <span>Portal Dosen</span>
+                    <span>/</span>
+                    <span>@yield('heading', 'Jadwal Mengajar')</span>
+                </div>
+                <h1 class="pt-hero-title">@yield('heading', 'Jadwal Mengajar')</h1>
             </div>
-            <div class="text-end">
-                <div class="small fw-semibold">{{ $dosen->nama_lengkap }}</div>
-                <div class="small text-secondary">{{ $hariIni->format('d/m/Y') }}</div>
-            </div>
-        </header>
+            <span class="pt-hero-date">{{ $hariIni->format('d/m/Y') }}</span>
+        </div>
+    </section>
 
-        <main class="dosen-content">
+    <main class="pt-main-wrap">
+        <div class="pt-panel">
             @yield('content')
-        </main>
-    </div>
+        </div>
+    </main>
+
+    <footer class="pt-footer">
+        &copy; {{ date('Y') }} Universitas Pertahanan RI &middot; Sistem Presensi Akademik Prodi Informatika
+    </footer>
 
     <script
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"
     ></script>
+    <script>
+        (function () {
+            var openBtn = document.getElementById('pt-drawer-open');
+            var closeBtn = document.getElementById('pt-drawer-close');
+            var drawer = document.getElementById('pt-drawer');
+            var backdrop = document.getElementById('pt-drawer-backdrop');
+
+            function toggleDrawer(open) {
+                if (!drawer || !backdrop) return;
+                drawer.classList.toggle('is-open', open);
+                backdrop.classList.toggle('is-open', open);
+            }
+
+            if (openBtn) openBtn.addEventListener('click', function () { toggleDrawer(true); });
+            if (closeBtn) closeBtn.addEventListener('click', function () { toggleDrawer(false); });
+            if (backdrop) backdrop.addEventListener('click', function () { toggleDrawer(false); });
+        })();
+    </script>
     @stack('scripts')
 </body>
 

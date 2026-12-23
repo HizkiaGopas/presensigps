@@ -821,13 +821,13 @@ Admin              |                              |                       |
 
 1. **Mobile-first untuk mahasiswa.** Portal mahasiswa dioptimalkan untuk layar ponsel dengan bottom navigation, header ringkas, kamera bingkai 3:4, dan dukungan safe-area.
 2. **Desktop-first untuk admin dan dosen.** Kedua portal memakai sidebar tetap 260 piksel dan area konten maksimum 1440 piksel.
-3. **Konsistensi warna institusi.** Palet navy dan biru dipakai pada portal mahasiswa; admin memakai aksen biru panel; dosen memakai aksen teal.
+3. **Konsistensi warna institusi.** Ketiga portal (Mahasiswa, Admin, dan Dosen) diseragamkan melalui `public/assets/css/portal-theme.css` dengan gradasi navy institusional (`#0F2557` hingga `#1E3A8A`), kanvas `#F4F6FA`, font `Plus Jakarta Sans`, dan logo UNHAN RI (`public/assets/img/logo_unhan.png`).
 4. **Umpan balik berlapis.** Setiap langkah presensi memiliki badge status, checklist syarat, dan pesan kesalahan spesifik.
 5. **Tanpa preflight Tailwind.** Tailwind v4 hanya menyumbang token tema dan utility, sehingga tidak merusak Bootstrap pada portal admin/dosen maupun Mobilekit pada portal mahasiswa.
 
 ### 4.2 Palet Warna dan Token
 
-Token didefinisikan pada `public/assets/css/mobile-ux.css` dalam selektor `:root`.
+Token didefinisikan pada `public/assets/css/portal-theme.css` dan `public/assets/css/mobile-ux.css` dalam selektor `:root`.
 
 | Token | Nilai | Penggunaan |
 | --- | --- | --- |
@@ -856,20 +856,16 @@ Warna tambahan:
 
 | Elemen | Nilai | Sumber |
 | --- | --- | --- |
-| Gradien sidebar mahasiswa | `linear-gradient(180deg, #102A63 0%, #1D4ED8 100%)` | `.ux-sidebar` |
-| Warna tema browser mahasiswa | `#1e3a8a` | `meta[name="theme-color"]` pada `layout.presensi` |
-| Warna tema browser admin dan dosen | `#f5f7fb` | `meta[name="theme-color"]` pada `layout.admin` dan `layout.dosen` |
-| Aksen panel admin | `#206bc4` | `--panel-blue` |
-| Aksen portal dosen | `#0f766e` | `--dosen-teal` |
-| Latar panel admin dan dosen | `#f5f7fb` | `--panel-bg` dan `--dosen-bg` |
-| Teks panel | `#172b4d` | `--panel-ink` dan `--dosen-ink` |
-| Garis panel | `#e8edf4` | `--panel-border` dan `--dosen-border` |
+| Gradien sidebar tiga portal | `linear-gradient(180deg, #0F2557 0%, #1E3A8A 100%)` | `.ux-sidebar`, `.admin-sidebar`, `.dosen-sidebar` pada `portal-theme.css` |
+| Kanvas dan kartu seragam | `#F4F6FA` dan `#FFFFFF` (`border: 1px solid #E2E8F0`, `border-radius: 14px`) | `portal-theme.css` |
+| Header tabel dan tombol utama | `#F8FAFC` (`11px` uppercase `#475569`) dan `#1D4ED8` (`border-radius: 10px`) | `portal-theme.css` |
+| Warna tema browser login & mahasiswa | `#0F2557` / `#1e3a8a` | `meta[name="theme-color"]` |
 
 ### 4.3 Tipografi, Ikonografi, dan Komponen
 
 | Unsur | Implementasi |
 | --- | --- |
-| Font aplikasi | Instrument Sans varian 400, 500, dan 600 melalui integrasi font Laravel Vite |
+| Font aplikasi | `Plus Jakarta Sans` (dengan fallback sistem) pada `portal-theme.css` dan Instrument Sans melalui Vite |
 | Font fallback Tailwind | `ui-sans-serif`, `system-ui`, `sans-serif`, `Apple Color Emoji`, `Segoe UI Emoji`, `Segoe UI Symbol`, dan `Noto Color Emoji` |
 | Ikon portal mahasiswa | Ionicons 5.0.0 dari `unpkg.com`, dirender sebagai `<ion-icon>` |
 | Ikon portal admin | Karakter teks dan simbol: `IF`, `MH`, `DS`, `JD`, `PR`, `RK`, `IZ`, `▦`, dan `⚙` |
@@ -886,13 +882,13 @@ Warna tambahan:
 | Aspek | Portal mahasiswa | Portal admin | Portal dosen |
 | --- | --- | --- | --- |
 | Berkas layout | `layout/presensi.blade.php` | `layout/admin.blade.php` | `layout/dosen.blade.php` |
-| CSS dasar | `assets/css/style.css`, `assets/css/mobile-ux.css`, bundel Vite | Bootstrap 5.3.3 dari CDN dan CSS inline | Bootstrap 5.3.3 dari CDN dan CSS inline |
-| Sidebar desktop | `layout/sidebar.blade.php`, lebar 260 piksel, gradien navy | `.admin-sidebar`, lebar 260 piksel, latar putih | `.dosen-sidebar`, lebar 260 piksel, latar putih |
-| Navigasi mobile | `layout/bottomNav.blade.php` dengan enam item | Sidebar berubah menjadi blok statis pada maksimum 767,98 piksel | Sidebar berubah menjadi blok statis pada maksimum 767,98 piksel |
-| Header | `layout.mobile-header` diisi melalui `@yield('header')` | `.admin-topbar` dengan judul dan tanggal | `.dosen-topbar` dengan judul dan tanggal |
+| CSS dasar | `assets/css/style.css`, `assets/css/mobile-ux.css`, `assets/css/portal-theme.css`, bundel Vite | Bootstrap 5.3.3 dari CDN dan `assets/css/portal-theme.css` | Bootstrap 5.3.3 dari CDN dan `assets/css/portal-theme.css` |
+| Sidebar desktop | `layout/sidebar.blade.php`, lebar 260 piksel, gradien navy | `.admin-sidebar`, lebar 260 piksel, gradien navy | `.dosen-sidebar`, lebar 260 piksel, gradien navy |
+| Navigasi mobile | `layout/bottomNav.blade.php` dengan lima item simetris (`20%` per kolom) | Sidebar berubah menjadi blok statis pada maksimum 767,98 piksel | Sidebar berubah menjadi blok statis pada maksimum 767,98 piksel |
+| Header | `.ux-mobile-header` berisi `.ux-mobile-topbar` (logo UNHAN RI, `E-Presensi GPS`, pintasan `Profil`) dan `@yield('header')` | `.admin-topbar` dengan judul dan tanggal | `.dosen-topbar` dengan judul dan tanggal |
 | Area konten | `#appCapsule` dengan padding bawah 76 piksel dan safe-area | `.admin-content` maksimum 1440 piksel | `.dosen-content` maksimum 1440 piksel |
 | Pemisahan peran | Hanya guard `karyawan` | Hanya guard `web` | Hanya guard `dosen` |
-| Penanda merek | `E-Presensi GPS` dan `Portal Mahasiswa` | `E-Presensi` dan `Admin Prodi Informatika` | `Portal Dosen` dan `Monitoring Kehadiran` |
+| Penanda merek | Logo UNHAN RI, `E-Presensi GPS`, dan `Portal Mahasiswa` | Logo UNHAN RI, `E-Presensi GPS`, dan `Portal Admin` | Logo UNHAN RI, `E-Presensi GPS`, dan `Portal Dosen` |
 
 ### 4.5 Struktur Shell Portal Mahasiswa
 
@@ -918,7 +914,7 @@ Warna tambahan:
 
 Breakpoint 992 piksel menjadi batas tunggal peralihan portal mahasiswa dari mode ponsel ke mode desktop. Breakpoint 768 piksel menjadi batas peralihan portal admin dan dosen.
 
-### 4.7 Bottom Navigation Enam Item
+### 4.7 Bottom Navigation Lima Item Simetris & Akses Profil Mobile
 
 | Urutan | Label | Rute | Ikon aktif | Ikon nonaktif | Penanda aktif |
 | --- | --- | --- | --- | --- | --- |
@@ -927,9 +923,10 @@ Breakpoint 992 piksel menjadi batas tunggal peralihan portal mahasiswa dari mode
 | 3 | Tombol kamera | `presensi.index` | `camera` di dalam `.action-button.large` | Tidak berlaku | Tidak memakai status aktif |
 | 4 | Riwayat | `presensi.histori` | `calendar` | `calendar-outline` | `routeIs('presensi.histori')` |
 | 5 | Izin | `pengajuan.index` | `document-text` | `document-text-outline` | `routeIs('pengajuan.*')` |
-| 6 | Profil | `profil` | `person` | `person-outline` | `routeIs('profil')` |
 
-Simetri visual dijaga dengan menempatkan tombol kamera sebagai item ketiga dari enam, sehingga dua item berada di kiri dan tiga item berada di kanan. Tombol kamera memakai ukuran lingkaran lebih besar untuk menandai aksi utama. Sidebar desktop memuat enam tujuan yang sama dengan label lebih panjang: Beranda, Jadwal Kuliah, Presensi Kamera, Riwayat, Pengajuan Izin, dan Profil.
+Simetri visual dijaga dengan membagi kelima slot secara merata (`20%` per kolom) sehingga tombol kamera tepat berada di titik tengah layar pada `< 992px` dan tetap tersembunyi pada `>= 992px`. Akses profil pada perangkat mobile tersedia melalui tombol pintasan di `.ux-mobile-topbar` pada seluruh halaman serta kartu sambutan biru (`.ux-home-hero-card`) di beranda yang menjadi tautan ke rute `profil` dengan indikator panah kanan, sementara menu `Profil` tetap dipertahankan pada sidebar desktop.
+
+Pas foto pengguna pada beranda (`.ux-avatar` lebar `56px`), sidebar mahasiswa (`42px`), halaman profil (`76px`), daftar/edit mahasiswa admin, serta thumbnail monitoring presensi menggunakan bingkai formal vertikal rasio `3:4` (`aspect-ratio: 3 / 4`, `border-radius: 8px`, `object-fit: cover`, `object-position: center top`).
 
 ### 4.8 Header Mobile dan Safe-Area
 
@@ -1042,7 +1039,9 @@ Halaman presensi menampilkan checklist dengan tiga syarat dan satu tombol simpan
 | `resources/views/layout/admin.blade.php` | Shell panel admin dengan CSS inline |
 | `resources/views/layout/dosen.blade.php` | Shell portal dosen dengan CSS inline |
 | `public/assets/css/style.css` | Gaya Mobilekit dan Bootstrap lokal |
-| `public/assets/css/mobile-ux.css` | Token warna, sidebar, bottom navigation, safe-area, bingkai 3:4, badge, dan checklist |
+| `public/assets/css/mobile-ux.css` | Token warna, sidebar, bottom navigation 5 slot, safe-area, bingkai 3:4, badge, dan checklist |
+| `public/assets/css/portal-theme.css` | Design system terpusat lintas 3 portal (gradasi navy, tipografi `Plus Jakarta Sans`, kartu, tabel, tombol, badge status, dan pas foto 3:4) |
+| `public/assets/img/logo_unhan.png` | Logo institusional UNHAN RI untuk sidebar, header mobile, dan halaman login |
 | `resources/css/app.css` | Tailwind v4 tema dan utility tanpa preflight |
 | `resources/js/app.js` | Titik masuk JavaScript Vite |
 | `public/assets/manifest.json` | Manifest PWA |
@@ -1708,12 +1707,14 @@ public/
 |   |-- manifest.json
 |   |-- css/
 |   |   |-- mobile-ux.css
+|   |   |-- portal-theme.css
 |   |   |-- style.css
 |   |   `-- inc/
 |   |       `-- bootstrap/
 |   |           `-- bootstrap.min.css
 |   |-- img/
 |   |   |-- favicon.png
+|   |   |-- logo_unhan.png
 |   |   |-- icon/
 |   |   |   |-- 72x72.png
 |   |   |   |-- 96x96.png
@@ -1763,8 +1764,10 @@ public/
 | `public/assets/manifest.json` | Manifest aset untuk ikon dan tema. |
 | `public/assets/css/style.css` | Gaya utama antarmuka Mobilekit dan komponen kustom. |
 | `public/assets/css/mobile-ux.css` | Gaya tambahan untuk sidebar, bottom navigation, dan kartu portal. |
+| `public/assets/css/portal-theme.css` | Stylesheet terpusat penyatuan design system tiga portal (Mahasiswa, Dosen, Admin). |
 | `public/assets/css/inc/bootstrap/bootstrap.min.css` | Bootstrap yang dipasok lokal. |
 | `public/assets/img/favicon.png` | Ikon peramban. |
+| `public/assets/img/logo_unhan.png` | Logo institusional UNHAN RI untuk portal dan halaman login. |
 | `public/assets/img/icon/72x72.png` | Ikon PWA 72 piksel. |
 | `public/assets/img/icon/96x96.png` | Ikon PWA 96 piksel. |
 | `public/assets/img/icon/128x128.png` | Ikon PWA 128 piksel. |

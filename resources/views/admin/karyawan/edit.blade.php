@@ -12,6 +12,13 @@
 
     <section class="card admin-stat-card">
         <div class="card-body p-4 p-md-5">
+            <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                <x-avatar-3x4 :src="$karyawan->foto ? asset('storage/uploads/karyawan/' . $karyawan->foto) : null" :nama="$karyawan->nama_lengkap" variant="hero" />
+                <div>
+                    <div class="fw-bold">{{ $karyawan->nama_lengkap }}</div>
+                    <div class="small text-secondary">NIM {{ $karyawan->nik }}</div>
+                </div>
+            </div>
             <form action="{{ route('admin.karyawan.update', $karyawan) }}" method="POST">
                 @csrf
                 @method('PUT')

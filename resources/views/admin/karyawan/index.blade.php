@@ -98,7 +98,12 @@
                         @forelse ($karyawan as $mhs)
                             <tr>
                                 <td class="ps-4 fw-semibold">{{ $mhs->nik }}</td>
-                                <td>{{ $mhs->nama_lengkap }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <x-avatar-3x4 :src="$mhs->foto ? asset('storage/uploads/karyawan/' . $mhs->foto) : null" :nama="$mhs->nama_lengkap" variant="table" />
+                                        <span>{{ $mhs->nama_lengkap }}</span>
+                                    </div>
+                                </td>
                                 <td>
                                     @if ($mhs->cohort)
                                         <span class="badge text-bg-primary-subtle text-primary border border-primary-subtle">

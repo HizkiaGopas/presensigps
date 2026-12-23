@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Karyawan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -15,19 +16,24 @@ class AdminAuthenticationTest extends TestCase
     public function test_admin_can_open_login_page(): void
     {
         $this->get(route('admin.login'))
+            ->assertRedirect('/');
+
+        $this->get('/')
             ->assertOk()
-            ->assertSee('Panel Administrator');
+            ->assertSee('NIM atau Email');
     }
 
     public function test_admin_can_log_in_with_email_and_password(): void
     {
         $admin = User::factory()->create([
-            'email' => 'admin@example.com',
+            'email' => 'admin@kantor.com',
+            'nim' => '1234567',
+            'role' => 'admin',
             'password' => 'password-rahasia',
         ]);
 
-        $this->post(route('admin.login.proses'), [
-            'email' => 'admin@example.com',
+        $this->post(route('proseslogin'), [
+            'nim' => '1234567',
             'password' => 'password-rahasia',
         ])
             ->assertRedirect('/panel')
@@ -35,16 +41,27 @@ class AdminAuthenticationTest extends TestCase
 
         $this->assertAuthenticatedAs($admin, 'web');
         $this->assertGuest('karyawan');
+
+        Auth::guard('web')->logout();
+
+        $this->post(route('prosesloginadmin'), [
+            'email' => 'admin@kantor.com',
+            'password' => 'password-rahasia',
+        ])
+            ->assertRedirect('/panel')
+            ->assertSessionHasNoErrors();
+
+        $this->assertAuthenticatedAs($admin, 'web');
     }
 
     public function test_admin_login_rejects_invalid_credentials(): void
     {
-        $this->post(route('admin.login.proses'), [
-            'email' => 'admin@example.com',
+        $this->post(route('proseslogin'), [
+            'nim' => '1234567',
             'password' => 'password-salah',
         ])
             ->assertRedirect()
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('nim');
 
         $this->assertGuest('web');
     }
@@ -72,7 +89,13 @@ class AdminAuthenticationTest extends TestCase
     {
         $this->seed();
 
-        $admin = User::where('email', 'admin@example.com')->firstOrFail();
+        $admin = User::where('email', 'admin@kantor.com')->firstOrFail();
+        $this->assertSame('1234567', $admin->nim);
+        $this->assertSame('admin', $admin->role);
+
+        $dosen = User::where('nim', '123456')->firstOrFail();
+        $this->assertSame('dosen', $dosen->role);
+
         $passwordHash = $admin->password;
 
         $this->assertTrue(Hash::isHashed($passwordHash));

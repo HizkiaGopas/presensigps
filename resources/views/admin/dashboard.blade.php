@@ -21,7 +21,9 @@
                 <div class="card-body p-4">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-secondary fw-semibold">Total mahasiswa</span>
-                        <span class="admin-stat-icon bg-primary-subtle text-primary" aria-hidden="true">MH</span>
+                        <span class="pt-icon-box" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </span>
                     </div>
                     <div class="display-6 fw-bold">{{ number_format($jumlahKaryawan, 0, ',', '.') }}</div>
                     <div class="small text-secondary mt-2">{{ number_format($jumlahDosen, 0, ',', '.') }} dosen terdaftar</div>
@@ -34,7 +36,9 @@
                 <div class="card-body p-4">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-secondary fw-semibold">Sesi kuliah hari ini</span>
-                        <span class="admin-stat-icon bg-info-subtle text-info-emphasis" aria-hidden="true">JD</span>
+                        <span class="pt-icon-box" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </span>
                     </div>
                     <div class="display-6 fw-bold">{{ number_format($jumlahSesiHariIni, 0, ',', '.') }}</div>
                     <div class="small text-secondary mt-2">Total sesi terjadwal lintas cohort</div>
@@ -47,7 +51,9 @@
                 <div class="card-body p-4">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-secondary fw-semibold">Sudah hadir</span>
-                        <span class="admin-stat-icon bg-success-subtle text-success" aria-hidden="true">H</span>
+                        <span class="pt-icon-box pt-icon-box--green" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </span>
                     </div>
                     <div class="display-6 fw-bold">{{ number_format($jumlahHadir, 0, ',', '.') }}</div>
                     <div class="small text-secondary mt-2">Presensi sesi tercatat hari ini</div>
@@ -60,7 +66,9 @@
                 <div class="card-body p-4">
                     <div class="d-flex align-items-center justify-content-between mb-3">
                         <span class="text-secondary fw-semibold">Terlambat</span>
-                        <span class="admin-stat-icon bg-warning-subtle text-warning-emphasis" aria-hidden="true">T</span>
+                        <span class="pt-icon-box pt-icon-box--amber" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </span>
                     </div>
                     <div class="display-6 fw-bold">{{ number_format($jumlahTerlambat, 0, ',', '.') }}</div>
                     <div class="small text-secondary mt-2">Melewati toleransi sesi (+15 menit)</div>
